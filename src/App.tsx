@@ -1,7 +1,23 @@
-import { lazy, Suspense } from "react";
-import { Link, Route, Routes } from "react-router";
+import { lazy, Suspense, useEffect } from "react";
+import { Link, Route, Routes, useLocation } from "react-router";
 import { Shell } from "./components/Shell";
 import { HomePage } from "./pages/HomePage";
+import routeMeta from "./routes.json";
+
+const TITLE_BY_PATH = new Map(routeMeta.map((r) => [r.path, r.title]));
+
+function RouteTitleSync() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    const normalized =
+      pathname.length > 1 && pathname.endsWith("/")
+        ? pathname.slice(0, -1)
+        : pathname;
+    const match = TITLE_BY_PATH.get(normalized);
+    if (match) document.title = match;
+  }, [pathname]);
+  return null;
+}
 
 const WorkIndexPage = lazy(() =>
   import("./pages/WorkIndexPage").then((m) => ({ default: m.WorkIndexPage })),
@@ -53,6 +69,7 @@ function NotFoundPage() {
 export function App() {
   return (
     <Shell>
+      <RouteTitleSync />
       <Suspense fallback={<RouteFallback />}>
         <Routes>
           <Route path="/" element={<HomePage />} />
