@@ -76,6 +76,15 @@ export function Shell({ children }: { children: ReactNode }) {
         Skip to content
       </a>
 
+      {/* Backdrop to dismiss open mobile menu on outside tap */}
+      {menuOpen && (
+        <div
+          aria-hidden="true"
+          onClick={() => setMenuOpen(false)}
+          className="fixed inset-0 z-30 bg-obsidian/45 backdrop-blur-[2px] md:hidden"
+        />
+      )}
+
       {/* Floating pill navigation */}
       <header className="pointer-events-none fixed inset-x-0 top-4 z-40 mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-10">
         <div className="pointer-events-auto mx-auto flex max-w-3xl items-center justify-between rounded-full border border-rule-strong bg-basalt/85 px-3 py-2 shadow-[0_12px_40px_rgba(0,0,0,0.45)] backdrop-blur-md">
@@ -148,7 +157,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <nav
             id="mobile-pill-nav"
             aria-label="Mobile navigation"
-            className="mx-auto mt-2 max-w-3xl rounded-3xl border border-rule-strong bg-basalt p-4 shadow-2xl md:hidden"
+            className="pointer-events-auto mx-auto mt-2 max-w-3xl rounded-3xl border border-rule-strong bg-basalt p-4 shadow-2xl md:hidden"
           >
             <ul className="space-y-1">
               {v3Config.navLinks.map((item) => {

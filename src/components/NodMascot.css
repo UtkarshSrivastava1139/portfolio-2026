@@ -184,9 +184,17 @@
   right: 22px;
 }
 
+.nod-bubble--compact.nod-bubble--right {
+  left: 22px;
+}
+
 .nod-bubble--below {
   bottom: auto;
   top: 148px;
+}
+
+.nod-bubble--compact.nod-bubble--below {
+  top: 102px;
 }
 
 .nod-bubble__cta {

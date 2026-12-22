@@ -330,7 +330,7 @@ export function NodMascot({
     const initY = floorY();
     posRef.current = { x: initX, y: initY };
     targetRef.current = { x: initX, y: initY };
-    nextDecisionRef.current = performance.now() + (mobileMode ? 9500 : 4200);
+    nextDecisionRef.current = performance.now() + (mobileMode ? 2400 : 4200);
 
     const onPointerMove = (e: PointerEvent) => {
       pointerRef.current.x = e.clientX;
@@ -389,38 +389,122 @@ export function NodMascot({
       let hopArcY = 0;
 
       if (mobileMode) {
-        // Calm, subtle mobile presence parked neatly in the bottom-right corner
-        pos.x = vw - 52;
-        pos.y = fy;
-        vel.x = 0;
-        vel.y = 0;
-        desiredHover = 0;
-        if (!reducedMotion && !sleepingRef.current) {
+        // Lively but polite mobile roam: walks along bottom edge & occasionally flies along side margins
+        const mMargin = 48;
+        if (!reducedMotion && !sleepingRef.current && !hidden) {
           if (hopRef.current.active) {
             const hop = hopRef.current;
             hop.t += dt;
             const p = Math.min(1, hop.t / hop.dur);
-            hopArcY = -Math.sin(p * Math.PI) * 24;
-            desiredHover = 0.65 * Math.sin(p * Math.PI);
+            const ease = 1 - Math.pow(1 - p, 2);
+            pos.x = hop.fromX + (hop.toX - hop.fromX) * ease;
+            pos.y = hop.fromY + (hop.toY - hop.fromY) * ease;
+            hopArcY = -Math.sin(p * Math.PI) * hop.height;
+            desiredHover = 0.85 * Math.sin(p * Math.PI);
+            desiredYaw = hop.spinStart + p * Math.PI * 2;
+            desiredPitch = -0.16 * Math.sin(p * Math.PI);
             if (p >= 1) {
               hop.active = false;
-              nextDecisionRef.current = now + 11000 + Math.random() * 8000;
+              modeRef.current = "resting";
+              nextDecisionRef.current = now + 3800 + Math.random() * 3200;
             }
-          } else if (now >= nextDecisionRef.current && !scrolling) {
-            hopRef.current = {
-              active: true,
-              t: 0,
-              dur: 0.56,
-              height: 24,
-              fromX: pos.x,
-              toX: pos.x,
-              fromY: pos.y,
-              toY: pos.y,
-              spinStart: yawRef.current,
-            };
+          } else {
+            if (now >= nextDecisionRef.current && !scrolling) {
+              const wasResting = modeRef.current === "resting";
+              const roll = Math.random();
+              if (!wasResting && roll < 0.25) {
+                // Rest calmly along the bottom edge (never twice in a row)
+                modeRef.current = "resting";
+                targetRef.current = { x: pos.x, y: fy };
+                nextDecisionRef.current = now + 3200 + Math.random() * 2400;
+              } else if (roll < 0.62) {
+                // Walk smoothly across the bottom edge with real 3D steps
+                const farSide = pos.x > vw * 0.5
+                  ? mMargin + Math.random() * (vw * 0.35)
+                  : vw - mMargin - Math.random() * (vw * 0.35);
+                modeRef.current = "walking";
+                targetRef.current = { x: farSide, y: fy };
+                nextDecisionRef.current = now + 4600 + Math.random() * 2600;
+              } else if (roll < 0.88) {
+                // Gentle thruster flight into the open left or right margin
+                const useRight = Math.random() > 0.5;
+                const laneX = useRight ? vw - mMargin : mMargin;
+                const laneY = Math.max(130, vh * (0.28 + Math.random() * 0.42));
+                modeRef.current = "hovering";
+                targetRef.current = { x: laneX, y: laneY };
+                nextDecisionRef.current = now + 4800 + Math.random() * 2400;
+              } else {
+                // Occasional playful spin-hop to the opposite side along bottom
+                const hopToX = pos.x > vw * 0.5 ? mMargin + 16 : vw - mMargin - 16;
+                hopRef.current = {
+                  active: true,
+                  t: 0,
+                  dur: 0.72,
+                  height: 52,
+                  fromX: pos.x,
+                  toX: hopToX,
+                  fromY: pos.y,
+                  toY: fy,
+                  spinStart: yawRef.current,
+                };
+                modeRef.current = "hopping";
+              }
+            }
+
+            const tx = targetRef.current.x;
+            const ty = targetRef.current.y;
+            const dxT = tx - pos.x;
+            const dyT = ty - pos.y;
+            const isAirborne = ty < fy - 18 || pos.y < fy - 18;
+
+            if (isAirborne && modeRef.current === "hovering") {
+              desiredHover = 1;
+              vel.x = THREE.MathUtils.lerp(vel.x, dxT * 1.15, dt * 3.0);
+              vel.y = THREE.MathUtils.lerp(vel.y, dyT * 1.15, dt * 3.0);
+              pos.x += vel.x * dt;
+              pos.y += vel.y * dt;
+            } else {
+              if (pos.y < fy - 2) {
+                desiredHover = 0.7;
+                vel.y = THREE.MathUtils.lerp(vel.y, (fy - pos.y) * 2.2, dt * 3.6);
+                pos.y += vel.y * dt;
+              } else {
+                pos.y = fy;
+                vel.y = 0;
+              }
+
+              if (Math.abs(dxT) > 8 && modeRef.current === "walking" && !scrolling) {
+                const walkSpeed = THREE.MathUtils.clamp(dxT * 1.35, -96, 96);
+                vel.x = THREE.MathUtils.lerp(vel.x, walkSpeed, dt * 4.0);
+                pos.x += vel.x * dt;
+                walkEffort = Math.min(1, Math.abs(vel.x) / 62);
+              } else {
+                vel.x = THREE.MathUtils.lerp(vel.x, 0, dt * 6);
+                pos.x += vel.x * dt;
+                if (modeRef.current === "walking" && Math.abs(dxT) <= 10) {
+                  modeRef.current = "resting";
+                }
+              }
+            }
+
+            pos.x = THREE.MathUtils.clamp(pos.x, mMargin, vw - mMargin);
+            pos.y = THREE.MathUtils.clamp(pos.y, 120, fy);
+
+            if (Math.abs(vel.x) > 14 && modeRef.current === "walking") {
+              desiredYaw = Math.sign(vel.x) * 0.85;
+              desiredPitch = 0.05;
+            } else {
+              // Face subtly toward center of viewport while resting or hovering on a side margin
+              const inward = pos.x > vw * 0.5 ? -0.46 : 0.46;
+              desiredYaw = inward + Math.sin(t * 0.55) * 0.2;
+              desiredPitch = Math.sin(t * 0.4) * 0.06 - 0.04;
+            }
           }
-          desiredYaw = -0.52 + Math.sin(t * 0.55) * 0.22;
-          desiredPitch = Math.sin(t * 0.4) * 0.06 - 0.05;
+        } else {
+          pos.x = THREE.MathUtils.clamp(pos.x, mMargin, vw - mMargin);
+          pos.y = fy;
+          vel.x = 0;
+          vel.y = 0;
         }
       } else if (assistantOpenRef.current && !reducedMotion) {
         // Dock cleanly beside the open right-side guide drawer and greet visitor
@@ -757,12 +841,12 @@ export function NodMascot({
       const drawY = pos.y + hopArcY - halfPodPx;
       pod.style.transform = `translate3d(${drawX.toFixed(1)}px, ${drawY.toFixed(1)}px, 0)`;
 
-      const shouldAlignLeft = mobileMode || pos.x > vw * 0.55;
+      const shouldAlignLeft = pos.x > vw * 0.5;
       if (shouldAlignLeft !== (pod.dataset.alignLeft === "true")) {
         pod.dataset.alignLeft = shouldAlignLeft ? "true" : "false";
         setBubbleAlignLeft(shouldAlignLeft);
       }
-      const shouldPlaceBelow = !mobileMode && pos.y + hopArcY < 195;
+      const shouldPlaceBelow = pos.y + hopArcY < (mobileMode ? 170 : 195);
       if (shouldPlaceBelow !== (pod.dataset.placeBelow === "true")) {
         pod.dataset.placeBelow = shouldPlaceBelow ? "true" : "false";
         setBubbleBelow(shouldPlaceBelow);
