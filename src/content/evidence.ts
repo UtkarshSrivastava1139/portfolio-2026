@@ -1,0 +1,31 @@
+import type { EvidenceItem } from "./types";
+
+/** Each proof item is independent; metrics are never added together. */
+export const evidence: readonly EvidenceItem[] = [
+  { id: "EN-ROUTING-TEST", source: "cv", projectSlug: "e-nivaran", grade: "Measured in testing", metric: "92%", label: "routing accuracy during testing", qualifier: "Deterministic, rule-based complaint classification and departmental routing.", editorNote: "The separate AI/ML service was not connected to the deployed portal." },
+  { id: "EN-VISITS", source: "cv", projectSlug: "e-nivaran", grade: "Live", metric: "1,500+", label: "page visits during approximately one month of public testing", qualifier: "Page visits, not unique visitors." },
+  { id: "EN-ACCOUNTS", source: "cv", projectSlug: "e-nivaran", grade: "Live", metric: "100+", label: "user accounts created", qualifier: "Accounts created on the deployed portal; distinct from page visits." },
+  { id: "EN-COMPLAINTS", source: "cv", projectSlug: "e-nivaran", grade: "Live", metric: "around 50–60", label: "genuine complaints received", qualifier: "Approximate count during approximately one month of public testing." },
+  { id: "EN-HACK4DELHI", source: "cv", projectSlug: "e-nivaran", grade: "Team result", metric: "Top 30 among 1,500+ teams", label: "Hack4Delhi 2026", qualifier: "Team result; e-Nivaran was exhibited at Bharat Mandapam, New Delhi." },
+  { id: "EVENT-EDC-EVENTS", source: "cv", projectSlug: "event-management-platform", grade: "Event record", metric: "4", label: "successful events hosted by the EDC deployment", qualifier: "Between August and November 2026." },
+  { id: "EVENT-EDC-VISITS", source: "cv", projectSlug: "event-management-platform", grade: "Live", metric: "20,000+", label: "portal visits on the EDC deployment", qualifier: "Portal visits, including repeat visits; not unique visitors.", editorNote: "Master CV attributes this figure to EDC. Utkarsh's earlier explanation may imply both deployments; confirm attribution before changing." },
+  { id: "EVENT-EDC-ACCOUNTS", source: "cv", projectSlug: "event-management-platform", grade: "Live", metric: "nearly 1,000", label: "registered user accounts on the EDC deployment", qualifier: "Registered accounts, not event registrations." },
+  { id: "EVENT-CTC-EVENTS", source: "cv", projectSlug: "event-management-platform", grade: "Event record", metric: "approximately four to five", label: "events hosted by the CTC deployment", qualifier: "During its first two months." },
+  { id: "ROOTS-DETECTION", source: "cv", projectSlug: "roots", grade: "Measured in testing", metric: "90%+", label: "detection rate during project testing", qualifier: "Used a configured confidence threshold; not a formally benchmarked production accuracy." },
+  { id: "ROOTS-YESIST", source: "cv", projectSlug: "roots", grade: "Team result", metric: "Top 30 among 3,000+ teams", label: "IEEE YESIST'12 2025 Global Finalist", qualifier: "Team result; represented India at the Grand Finale in Malaysia." },
+  { id: "SKILLSYNC-SCHEMA", source: "cv", projectSlug: "skillsync-radix", grade: "Live", metric: "163 parameters · 22 categories · 12-category technical skill framework", label: "structured company-intelligence dossier workflow", qualifier: "Workflow dimensions, not counts of companies." },
+  { id: "SKILLSYNC-TEAM-RESULT", source: "cv", projectSlug: "skillsync-radix", grade: "Team result", metric: "5th among 100+ teams", label: "RADIX Talent Match Hackathon, Talencia Global", qualifier: "Team result; five-member team." },
+  { id: "HACK4BIHAR-VISITS", source: "cv", projectSlug: "hack4bihar", grade: "Live", metric: "25,000+", label: "Hack4Bihar platform visits", qualifier: "Visits, not unique visitors." },
+  { id: "HACK4BIHAR-REGISTRATIONS", source: "cv", projectSlug: "hack4bihar", grade: "Live", metric: "5,000+", label: "Hack4Bihar platform registrations", qualifier: "Registrations are distinct from visits." },
+  { id: "CYBERTRACE-TEAMS", source: "cv", projectSlug: "cyber-trace", grade: "Event record", metric: "30+", label: "teams at the CYBER//TRACE 2026 event", qualifier: "Event outcome." },
+  { id: "CYBERTRACE-PARTICIPANTS", source: "cv", projectSlug: "cyber-trace", grade: "Event record", metric: "approximately 65", label: "participants at the CYBER//TRACE 2026 event", qualifier: "Approximate event participant count." },
+  { id: "EDC-MEMBERS", source: "cv", grade: "Leadership record", metric: "120+", label: "members across eight EDC cross-functional teams", qualifier: "EDC leadership figure in the Master CV.", editorNote: "Older live-site copy says 80 members; confirm current public figure before launch." },
+  { id: "EDC-EVENTS", source: "cv", grade: "Event record", metric: "15+", label: "events and initiatives hosted by EDC", qualifier: "Organisation-level outcome." },
+  { id: "EDC-MENTORED", source: "cv", grade: "Leadership record", metric: "approximately 250+", label: "students mentored", qualifier: "Through workshops, sessions and project-development guidance." },
+  { id: "R2-COHORT", source: "cv", grade: "Event record", metric: "around 30", label: "students engaged in R² Cohort 2026", qualifier: "Seven-week undergraduate research programme." },
+  { id: "IEEE-MEMBERSHIP", source: "cv", grade: "Team result", metric: "approximately 48 to 95", label: "collective IEEE Student Branch membership growth", qualifier: "Collective Executive Committee outcome; not solely attributable to one person." },
+  { id: "IEX-AMBASSADORS", source: "cv", grade: "Leadership record", metric: "50+", label: "student ambassadors coordinated across Uttar Pradesh", qualifier: "IEEEXtreme 20.0 Student Ambassador Program Co-Lead." },
+  { id: "IEEE-EVENTS", source: "cv", grade: "Event record", metric: "25+", label: "IEEE JSS University Student Branch events and activities", qualifier: "Branch-level contribution as Webmaster & Executive Committee Member." },
+  { id: "IEEE-EDGE-AI-PAPER", source: "cv", grade: "Published", metric: "Published on IEEE Xplore", label: "Primary Author · ICSETI 2026", qualifier: "A Low-Cost Offline Edge-AI Reference Architecture for Smart Classrooms in Rural India. DOI: 10.1109/ICSETI.2026.11636417." },
+  { id: "MARL-PAPER", source: "cv", grade: "Presented", metric: "Accepted and Presented", label: "Co-Author · NCEA-SSEM 2026 · AI/ML Track", qualifier: "Accepted and presented; not published." }
+];

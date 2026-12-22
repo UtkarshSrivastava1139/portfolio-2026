@@ -1,0 +1,98 @@
+/* NOD editorial assistant drawer (desktop right panel + mobile bottom sheet) */
+
+.nod-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(6, 6, 7, 0.56);
+  backdrop-filter: blur(2px);
+  animation: nod-fade-in 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nod-panel {
+  position: fixed;
+  z-index: 65;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(19, 19, 22, 0.96);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.62);
+  backdrop-filter: blur(18px);
+}
+
+/* Mobile bottom sheet */
+@media (max-width: 767px) {
+  .nod-panel {
+    inset: auto 0 0 0;
+    height: min(84dvh, 720px);
+    border-bottom: 0;
+    border-left: 0;
+    border-right: 0;
+    border-radius: 22px 22px 0 0;
+    animation: nod-sheet-up 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+/* Desktop right-side floating editorial drawer */
+@media (min-width: 768px) {
+  .nod-panel {
+    top: 16px;
+    right: 16px;
+    bottom: 16px;
+    width: 404px;
+    max-width: calc(100vw - 32px);
+    border-radius: 20px;
+    animation: nod-drawer-in 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+.nod-msg-in {
+  animation: nod-msg-rise 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes nod-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes nod-drawer-in {
+  from {
+    opacity: 0;
+    transform: translate3d(24px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes nod-sheet-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 28px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes nod-msg-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nod-backdrop,
+  .nod-panel,
+  .nod-msg-in {
+    animation: none !important;
+  }
+}

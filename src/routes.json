@@ -1,0 +1,90 @@
+[
+  {
+    "path": "/",
+    "title": "Utkarsh Srivastava | Applied AI & Full-Stack Builder",
+    "description": "Computer Science undergraduate building applied AI systems, agentic workflows, full-stack platforms and research prototypes.",
+    "canonical": "https://www.utkarshsrivastava.tech/",
+    "ogTitle": "Utkarsh Srivastava | Applied AI & Full-Stack Builder",
+    "source": "cv"
+  },
+  {
+    "path": "/work",
+    "title": "Work & Projects | Utkarsh Srivastava",
+    "description": "12 shipped builds across applied AI, agentic workflows, full-stack platforms, and student communities by Utkarsh Srivastava.",
+    "canonical": "https://www.utkarshsrivastava.tech/work",
+    "ogTitle": "Work & Projects | Utkarsh Srivastava",
+    "source": "cv"
+  },
+  {
+    "path": "/work/e-nivaran",
+    "title": "e-Nivaran | Civic Complaint Platform | Utkarsh Srivastava",
+    "description": "Civic platform built with Next.js, Node.js, TypeScript and MongoDB for citizen complaint submission and municipal routing.",
+    "canonical": "https://www.utkarshsrivastava.tech/work/e-nivaran",
+    "ogTitle": "e-Nivaran | Utkarsh Srivastava",
+    "source": "cv"
+  },
+  {
+    "path": "/work/event-management-platform",
+    "title": "Event Management Platform | Utkarsh Srivastava",
+    "description": "Full-stack event platform for registrations, submissions, communications and real-time WebSocket auction operations.",
+    "canonical": "https://www.utkarshsrivastava.tech/work/event-management-platform",
+    "ogTitle": "Event Management Platform | Utkarsh Srivastava",
+    "source": "cv"
+  },
+  {
+    "path": "/work/roots",
+    "title": "ROOTS | AI Sustainability Platform | Utkarsh Srivastava",
+    "description": "Sustainability platform using fine-tuned YOLOv8 image analysis and an LLM-assisted information workflow.",
+    "canonical": "https://www.utkarshsrivastava.tech/work/roots",
+    "ogTitle": "ROOTS | Utkarsh Srivastava",
+    "source": "cv"
+  },
+  {
+    "path": "/work/skillsync-radix",
+    "title": "SkillSync / RADIX Talent Match | Utkarsh Srivastava",
+    "description": "Agentic company-research workflow and placement-readiness platform with structured company intelligence and candidate profiles.",
+    "canonical": "https://www.utkarshsrivastava.tech/work/skillsync-radix",
+    "ogTitle": "SkillSync / RADIX Talent Match | Utkarsh Srivastava",
+    "source": "cv"
+  },
+  {
+    "path": "/work/hack4bihar",
+    "title": "Hack4Bihar | National Hackathon Platform | Utkarsh Srivastava",
+    "description": "Technical contribution to a national hackathon platform, including registration workflows and event website operations.",
+    "canonical": "https://www.utkarshsrivastava.tech/work/hack4bihar",
+    "ogTitle": "Hack4Bihar | Utkarsh Srivastava",
+    "source": "cv"
+  },
+  {
+    "path": "/work/cyber-trace",
+    "title": "CYBER//TRACE 2026 | Challenge Platform | Utkarsh Srivastava",
+    "description": "Browser-based cybersecurity investigation challenge portal built for a university event.",
+    "canonical": "https://www.utkarshsrivastava.tech/work/cyber-trace",
+    "ogTitle": "CYBER//TRACE 2026 | Utkarsh Srivastava",
+    "source": "draft"
+  },
+  {
+    "path": "/about",
+    "title": "About | Utkarsh Srivastava",
+    "description": "Education, professional experience, technical skills, research and student leadership.",
+    "canonical": "https://www.utkarshsrivastava.tech/about",
+    "ogTitle": "About | Utkarsh Srivastava",
+    "source": "cv"
+  },
+  {
+    "path": "/life",
+    "title": "Life Beyond Code | Utkarsh Srivastava",
+    "description": "Communities, events and experiences beyond software development.",
+    "canonical": "https://www.utkarshsrivastava.tech/life",
+    "ogTitle": "Life Beyond Code | Utkarsh Srivastava",
+    "source": "draft"
+  },
+  {
+    "path": "/contact",
+    "title": "Contact | Utkarsh Srivastava",
+    "description": "Contact Utkarsh Srivastava by email, GitHub or LinkedIn.",
+    "canonical": "https://www.utkarshsrivastava.tech/contact",
+    "ogTitle": "Contact | Utkarsh Srivastava",
+    "source": "draft"
+  }
+]

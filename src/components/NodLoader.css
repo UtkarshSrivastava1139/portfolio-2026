@@ -1,0 +1,163 @@
+.nod-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: auto;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.nod-loader--exit {
+  pointer-events: none;
+}
+
+/* Split shutter curtains driven open on Nod's 360° leap beat */
+.nod-loader__curtain {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 50.2%;
+  background: #0b0b0c;
+  transition: transform 0.72s cubic-bezier(0.78, 0, 0.22, 1) 0.04s;
+  will-change: transform;
+}
+
+.nod-loader__curtain--top {
+  top: 0;
+  border-bottom: 1px solid rgba(255, 90, 31, 0.35);
+}
+
+.nod-loader__curtain--bottom {
+  bottom: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.nod-loader--exit .nod-loader__curtain--top {
+  transform: translate3d(0, -102%, 0);
+}
+
+.nod-loader--exit .nod-loader__curtain--bottom {
+  transform: translate3d(0, 102%, 0);
+}
+
+/* Tungsten seam flare slicing horizontally right as the curtains burst apart */
+.nod-loader__seam-flash {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 2px;
+  z-index: 3;
+  transform: translateY(-50%) scaleX(0);
+  transform-origin: center center;
+  background: linear-gradient(90deg, transparent, #ff5a1f 25%, #ffd996 50%, #ff5a1f 75%, transparent);
+  box-shadow: 0 0 26px rgba(255, 90, 31, 0.85), 0 0 60px rgba(255, 160, 80, 0.45);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.nod-loader--exit .nod-loader__seam-flash {
+  animation: nod-seam-flare 0.56s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes nod-seam-flare {
+  0% { opacity: 1; transform: translateY(-50%) scaleX(0.08); }
+  35% { opacity: 1; transform: translateY(-50%) scaleX(1.02); }
+  100% { opacity: 0; transform: translateY(-50%) scaleX(1.1); }
+}
+
+/* Ambient faint grid + warm core aura */
+.nod-loader__aura {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 46% 36% at 50% 48%, rgba(255, 90, 31, 0.16), rgba(11, 11, 12, 0) 70%),
+    linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: 100% 100%, 64px 64px, 64px 64px;
+  transition: opacity 0.38s ease;
+}
+
+.nod-loader--exit .nod-loader__aura {
+  opacity: 0;
+}
+
+/* Center stage: stays visible during exit so Nod flies straight out over the opening hero! */
+.nod-loader__stage {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.nod-loader__hud {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: opacity 0.22s ease, transform 0.28s ease;
+}
+
+.nod-loader--exit .nod-loader__hud {
+  opacity: 0;
+  transform: translate3d(0, 12px, 0);
+}
+
+/* Hairline tungsten scan beam drawing out from center */
+.nod-loader__track {
+  position: relative;
+  width: min(320px, 78vw);
+  height: 1px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+
+.nod-loader__beam {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(255, 90, 31, 0.25), #ff5a1f 65%, #ffd996 100%);
+  transform-origin: center center;
+  transform: scaleX(0);
+}
+
+.nod-loader__beam--run {
+  animation: nod-loader-scan 1.55s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+}
+
+@keyframes nod-loader-scan {
+  0% { transform: scaleX(0); }
+  100% { transform: scaleX(1); }
+}
+
+/* Milestone ticks lighting up in sequence */
+.nod-loader__tick {
+  opacity: 0.28;
+}
+
+.nod-loader__tick--1 { animation: nod-loader-tick 0.25s ease 0.45s forwards; }
+.nod-loader__tick--2 { animation: nod-loader-tick 0.25s ease 0.85s forwards; }
+.nod-loader__tick--3 { animation: nod-loader-tick 0.25s ease 1.25s forwards; }
+
+@keyframes nod-loader-tick {
+  to {
+    opacity: 1;
+    color: #f4f1ea;
+  }
+}
+
+/* Anti-flash rule set by inline head script on first '/' load */
+html[data-loader="pending"] body {
+  overflow: hidden;
+}
+
+html[data-loader="pending"]::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 88;
+  background: #0b0b0c;
+  pointer-events: none;
+}
