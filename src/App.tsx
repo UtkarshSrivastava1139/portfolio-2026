@@ -7,7 +7,7 @@ import routeMeta from "./routes.json";
 const TITLE_BY_PATH = new Map(routeMeta.map((r) => [r.path, r.title]));
 
 function RouteTitleSync() {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
   useEffect(() => {
     const normalized =
       pathname.length > 1 && pathname.endsWith("/")
@@ -15,7 +15,17 @@ function RouteTitleSync() {
         : pathname;
     const match = TITLE_BY_PATH.get(normalized);
     if (match) document.title = match;
-  }, [pathname]);
+
+    if (hash) {
+      const id = hash.slice(1);
+      const target = document.getElementById(id);
+      if (target) {
+        target.scrollIntoView({ behavior: "smooth" });
+        return;
+      }
+    }
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  }, [pathname, hash]);
   return null;
 }
 
