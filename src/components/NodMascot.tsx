@@ -134,11 +134,11 @@ export function NodMascot({
   // Natural blinking timer
   const blinkRef = useRef({ timer: 2.6, progress: 0, active: false });
 
-  // Rare volumetric tungsten-amber eye scanner state
+  // Volumetric tungsten-amber eye scanner state
   const scanRef = useRef({
     active: false,
     t: 0,
-    dur: 1.38,
+    dur: 3.4,
     nextAt: 0,
   });
 
@@ -339,7 +339,7 @@ export function NodMascot({
     posRef.current = { x: initX, y: initY };
     targetRef.current = { x: initX, y: initY };
     nextDecisionRef.current = performance.now() + (mobileMode ? 2400 : 4200);
-    scanRef.current.nextAt = performance.now() + (mobileMode ? 8500 : 6500);
+    scanRef.current.nextAt = performance.now() + (mobileMode ? 4000 : 2800);
 
     const onPointerMove = (e: PointerEvent) => {
       pointerRef.current.x = e.clientX;
@@ -803,26 +803,26 @@ export function NodMascot({
 
       // Subtle eye iris twist & glow pulse (dims calmly while sleeping)
       const scan = scanRef.current;
-      const canScan =
+      const allowKeepScanning =
         !sleepingRef.current &&
         !assistantOpenRef.current &&
         !reducedMotion &&
         !hidden &&
-        !scrolling &&
         !hopRef.current.active &&
         modeRef.current !== "recalibrating";
+      const canStartScan = allowKeepScanning && !scrolling;
 
-      if (!scan.active && canScan && now >= scan.nextAt) {
+      if (!scan.active && canStartScan && now >= scan.nextAt) {
         scan.active = true;
         scan.t = 0;
-        scan.nextAt = now + 22000 + Math.random() * 14000;
+        scan.nextAt = now + 7000 + Math.random() * 4000;
       }
 
       let scanStrength = 0;
       if (scan.active) {
         scan.t += dt;
         const p = Math.min(1, scan.t / scan.dur);
-        if (!canScan || p >= 1) {
+        if (!allowKeepScanning || p >= 1) {
           scan.active = false;
           rig.scannerGroup.visible = false;
           rig.scannerConeMat.opacity = 0;
@@ -830,21 +830,21 @@ export function NodMascot({
         } else {
           // Smooth envelope: quick fade-in, steady hold, crisp fade-out
           const env =
-            p < 0.16 ? p / 0.16 : p > 0.82 ? (1 - p) / 0.18 : 1;
+            p < 0.12 ? p / 0.12 : p > 0.86 ? (1 - p) / 0.14 : 1;
           scanStrength = env;
-          // Two smooth outward pulses across the volumetric cone
-          const sweep = (p * 1.95) % 1;
-          const ringZ = 0.08 + sweep * 0.86;
-          const ringR = 0.2 + sweep * 0.36;
+          // Three unhurried outward sweeps across the volumetric cone
+          const sweep = (p * 2.8) % 1;
+          const ringZ = 0.08 + sweep * 1.02;
+          const ringR = 0.2 + sweep * 0.42;
 
           rig.scannerGroup.visible = true;
-          rig.scannerConeMat.opacity = 0.78 * env;
+          rig.scannerConeMat.opacity = 0.92 * env;
           if (rig.scannerConeMat.map) {
             rig.scannerConeMat.map.offset.x = (t * 0.08) % 1;
           }
           rig.scannerRing.position.z = ringZ;
           rig.scannerRing.scale.set(ringR, ringR, 1);
-          rig.scannerRingMat.opacity = 0.72 * env * Math.sin(sweep * Math.PI);
+          rig.scannerRingMat.opacity = 0.82 * env * Math.sin(sweep * Math.PI);
         }
       }
 

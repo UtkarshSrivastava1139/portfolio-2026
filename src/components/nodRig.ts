@@ -659,10 +659,10 @@ export function buildNodRig(): NodRig {
     depthWrite: false,
     side: THREE.DoubleSide,
   });
-  const scannerConeGeo = new THREE.CylinderGeometry(0.18, 0.6, 1.05, 32, 1, true);
+  const scannerConeGeo = new THREE.CylinderGeometry(0.18, 0.64, 1.22, 32, 1, true);
   // Orient cylinder so narrow mouth sits at z=0 and flares smoothly outward along +Z
   scannerConeGeo.rotateX(-Math.PI / 2);
-  scannerConeGeo.translate(0, 0, 0.525);
+  scannerConeGeo.translate(0, 0, 0.61);
   const scannerCone = new THREE.Mesh(scannerConeGeo, scannerConeMat);
   scannerGroup.add(scannerCone);
 
@@ -674,7 +674,7 @@ export function buildNodRig(): NodRig {
     depthWrite: false,
   });
   const scannerRing = new THREE.Mesh(
-    new THREE.TorusGeometry(1, 0.015, 10, 40),
+    new THREE.TorusGeometry(1, 0.017, 10, 40),
     scannerRingMat,
   );
   scannerGroup.add(scannerRing);
