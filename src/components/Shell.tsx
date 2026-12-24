@@ -10,6 +10,26 @@ const NodMascot = lazy(() =>
 const NodAssistant = lazy(() =>
   import("./nod/NodAssistant").then((m) => ({ default: m.NodAssistant })),
 );
+const CommandPalette = lazy(() =>
+  import("./CommandPalette").then((m) => ({ default: m.CommandPalette })),
+);
+
+interface NetworkInformationLike {
+  saveData?: boolean;
+  effectiveType?: string;
+}
+
+function shouldSkipMobile3d(): boolean {
+  const nav = navigator as Navigator & { connection?: NetworkInformationLike };
+  const conn = nav.connection;
+  if (!conn) return false;
+  if (conn.saveData) return true;
+  return (
+    conn.effectiveType === "slow-2g" ||
+    conn.effectiveType === "2g" ||
+    conn.effectiveType === "3g"
+  );
+}
 
 function subscribeDesktopFine(cb: () => void) {
   const mq = window.matchMedia("(min-width: 768px) and (pointer: fine)");
@@ -24,6 +44,8 @@ function getDesktopFine() {
 export function Shell({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [paletteMounted, setPaletteMounted] = useState(false);
   const [assistantOpen, setAssistantOpen] = useState(false);
   const [assistantMounted, setAssistantMounted] = useState(false);
   const [reactNonce, setReactNonce] = useState(0);
@@ -35,7 +57,7 @@ export function Shell({ children }: { children: ReactNode }) {
     getDesktopFine,
     () => false,
   );
-  const { isPlaying: musicPlaying, activeTrack } = useMusic();
+  const { isPlaying: musicPlaying, activeTrack, stop: stopMusic } = useMusic();
 
   // Enable first-visit boot curtain strictly on client when head flag is present
   useEffect(() => {
@@ -45,10 +67,24 @@ export function Shell({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  // Defer mobile 3D Nod gently after initial paint so phone FCP stays instant
+  // Global Cmd/Ctrl+K command palette shortcut
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setPaletteMounted(true);
+        setPaletteOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  // Defer mobile 3D Nod gently after initial paint; skip on Save-Data / slow cellular
   useEffect(() => {
     if (showNod || mobileWebglFailed) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (shouldSkipMobile3d()) return;
     const timer = window.setTimeout(() => setMobile3dReady(true), 1800);
     return () => window.clearTimeout(timer);
   }, [showNod, mobileWebglFailed]);
@@ -56,6 +92,11 @@ export function Shell({ children }: { children: ReactNode }) {
   const openAssistant = () => {
     setAssistantMounted(true);
     setAssistantOpen(true);
+  };
+
+  const openPalette = () => {
+    setPaletteMounted(true);
+    setPaletteOpen(true);
   };
 
   const isActive = (to: string) => {
@@ -125,6 +166,18 @@ export function Shell({ children }: { children: ReactNode }) {
           </nav>
 
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={openPalette}
+              aria-label="Open quick navigation (Ctrl+K)"
+              className="hidden cursor-pointer items-center gap-1.5 rounded-full border border-rule bg-obsidian/55 px-2.5 py-1.5 font-mono text-[10px] text-muted transition-colors hover:border-rule-strong hover:text-ivory md:inline-flex"
+            >
+              <span>Search</span>
+              <kbd className="rounded border border-rule-strong px-1 py-px text-[9px] text-stone">
+                ⌘K
+              </kbd>
+            </button>
+
             <a
               href={v3Config.resumeUrl}
               target="_blank"
@@ -273,12 +326,54 @@ export function Shell({ children }: { children: ReactNode }) {
         </button>
       )}
 
+      {/* Global Now Playing mini-chip when audio plays across routes */}
+      {musicPlaying && activeTrack && (
+        <div
+          role="region"
+          aria-label="Now playing"
+          className="fixed bottom-4 left-4 z-40 flex max-w-[calc(100vw-6rem)] items-center gap-2 rounded-full border border-signal/55 bg-basalt/95 py-1.5 pl-3 pr-1.5 shadow-[0_12px_32px_rgba(0,0,0,0.6)] backdrop-blur-md"
+        >
+          <span className="music-eq shrink-0" aria-hidden="true">
+            <span />
+            <span />
+            <span />
+          </span>
+          <Link
+            to="/life#rotation-heading"
+            className="min-w-0 truncate font-mono text-[11px] text-ivory transition-colors hover:text-signal"
+          >
+            {activeTrack.title}
+          </Link>
+          <button
+            type="button"
+            onClick={stopMusic}
+            aria-label={`Pause ${activeTrack.title}`}
+            className="inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full bg-signal text-obsidian transition-opacity hover:opacity-90"
+          >
+            <svg width="10" height="10" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
+              <rect x="2" y="1.5" width="3" height="9" rx="0.8" />
+              <rect x="7" y="1.5" width="3" height="9" rx="0.8" />
+            </svg>
+          </button>
+        </div>
+      )}
+
       {assistantMounted && (
         <Suspense fallback={null}>
           <NodAssistant
             open={assistantOpen}
             onClose={() => setAssistantOpen(false)}
             onReply={() => setReactNonce((n) => n + 1)}
+          />
+        </Suspense>
+      )}
+
+      {paletteMounted && (
+        <Suspense fallback={null}>
+          <CommandPalette
+            open={paletteOpen}
+            onClose={() => setPaletteOpen(false)}
+            onOpenAssistant={openAssistant}
           />
         </Suspense>
       )}

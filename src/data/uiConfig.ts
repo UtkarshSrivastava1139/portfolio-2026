@@ -34,8 +34,10 @@ import profileCutoutImg from "../assets/profile-cutout.webp";
 import rootsImg from "../assets/roots.webp";
 import skillsyncTallImg from "../assets/skillsync-tall.webp";
 import skillsyncImg from "../assets/skillsync.webp";
+import automindImg from "../assets/work/automind.webp";
 import cyberTraceImg from "../assets/work/cyber-trace.webp";
 import hack4biharImg from "../assets/work/hack4bihar.webp";
+import llmtrustImg from "../assets/work/llmtrust.webp";
 import { evidence, modes, profile, projects, research, story } from "../content";
 import type { EvidenceItem, HeroModeId, ProjectContent } from "../content";
 
@@ -75,6 +77,8 @@ const CARD_TITLE_OVERRIDES: Record<string, string> = {
   "skillsync-radix": "SkillSync",
   hack4bihar: "Hack4Bihar",
   "cyber-trace": "CYBER//TRACE",
+  llmtrust: "LLMTrust",
+  automind: "AutoMind",
 };
 
 const WORK_MEDIA: Record<
@@ -155,6 +159,24 @@ const WORK_MEDIA: Record<
     src: cyberTraceImg,
     alt: "CYBER//TRACE 2026 interactive cybersecurity challenge portal",
     liveLinks: [{ label: "Open CYBER//TRACE", url: "https://cyber-trace-rac.vercel.app/" }],
+  },
+  llmtrust: {
+    src: llmtrustImg,
+    alt: "LLMTrust overview workspace showing 21 experiments, 556 saved responses, 16 models evaluated, and reliability metrics",
+    liveLinks: [
+      {
+        label: "Explore on GitHub",
+        url: "https://github.com/UtkarshSrivastava1139/llm-hallucination-benchmark",
+      },
+    ],
+  },
+  automind: {
+    src: automindImg,
+    alt: "AutoMind interactive automata theory platform interface",
+    liveLinks: [
+      { label: "Live site", url: "https://automind-eight.vercel.app" },
+      { label: "Explore on GitHub", url: "https://github.com/UtkarshSrivastava1139/AutoMind" },
+    ],
   },
 };
 

@@ -10,7 +10,7 @@
   {
     "path": "/work",
     "title": "Work & Projects | Utkarsh Srivastava",
-    "description": "12 shipped builds across applied AI, agentic workflows, full-stack platforms, and student communities by Utkarsh Srivastava.",
+    "description": "14 shipped builds across applied AI, evaluation systems, full-stack platforms, and student communities by Utkarsh Srivastava.",
     "canonical": "https://www.utkarshsrivastava.tech/work",
     "ogTitle": "Work & Projects | Utkarsh Srivastava",
     "source": "cv"
@@ -61,6 +61,22 @@
     "description": "Browser-based cybersecurity investigation challenge portal built for a university event.",
     "canonical": "https://www.utkarshsrivastava.tech/work/cyber-trace",
     "ogTitle": "CYBER//TRACE 2026 | Utkarsh Srivastava",
+    "source": "draft"
+  },
+  {
+    "path": "/work/llmtrust",
+    "title": "LLMTrust | LLM Reliability Workbench | Utkarsh Srivastava",
+    "description": "Multi-provider LLM hallucination benchmarking workspace across 5 providers, 1,790 questions, and 49 free-tier models with SQLite caching and bootstrap CIs.",
+    "canonical": "https://www.utkarshsrivastava.tech/work/llmtrust",
+    "ogTitle": "LLMTrust | Utkarsh Srivastava",
+    "source": "draft"
+  },
+  {
+    "path": "/work/automind",
+    "title": "AutoMind | Formal Automata Engine | Utkarsh Srivastava",
+    "description": "Interactive automata theory platform built around a deterministic 4-stage TypeScript regex-to-DFA engine, React Flow, ELKjs, and an AI tutor.",
+    "canonical": "https://www.utkarshsrivastava.tech/work/automind",
+    "ogTitle": "AutoMind | Utkarsh Srivastava",
     "source": "draft"
   },
   {

@@ -34,7 +34,13 @@ export function ContactPage() {
   const [copied, setCopied] = useState(false);
   const [topic, setTopic] = useState<string>(TOPICS[0]);
   const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
+  const [website, setWebsite] = useState("");
+  const [status, setStatus] = useState<
+    "idle" | "submitting" | "sent" | "error"
+  >("idle");
+  const [feedback, setFeedback] = useState("");
 
   const copyEmail = async () => {
     try {
@@ -46,17 +52,64 @@ export function ContactPage() {
     }
   };
 
-  const handleCompose = (e: FormEvent) => {
-    e.preventDefault();
+  const openMailtoFallback = () => {
     const cleanName = name.trim();
     const cleanMessage = message.trim();
     const subject = encodeURIComponent(
       `${topic}${cleanName ? ` from ${cleanName}` : ""}`,
     );
     const body = encodeURIComponent(
-      cleanMessage || `Hi Utkarsh,\n\nI would love to connect regarding ${topic.toLowerCase()}.`,
+      cleanMessage ||
+        `Hi Utkarsh,\n\nI would love to connect regarding ${topic.toLowerCase()}.`,
     );
     window.location.href = `mailto:${profile.email.value}?subject=${subject}&body=${body}`;
+  };
+
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    setStatus("submitting");
+    setFeedback("");
+
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: name.trim(),
+          email: email.trim(),
+          topic,
+          message: message.trim(),
+          website,
+        }),
+      });
+      const data = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        error?: string;
+        code?: string;
+      };
+
+      if (!res.ok || !data.ok) {
+        setStatus("error");
+        setFeedback(
+          data.code === "NOT_CONFIGURED"
+            ? "Direct form is almost ready. You can open it in your email app below."
+            : data.error || "Could not send right now. Please use email instead.",
+        );
+        return;
+      }
+
+      setStatus("sent");
+      setFeedback("Message sent. I usually reply within a day.");
+      setName("");
+      setEmail("");
+      setMessage("");
+      setWebsite("");
+    } catch {
+      setStatus("error");
+      setFeedback(
+        "Could not reach the mail server right now. Open it in your email app below.",
+      );
+    }
   };
 
   return (
@@ -163,26 +216,39 @@ export function ContactPage() {
           ))}
         </div>
 
-        {/* Lightweight mailto composer */}
+        {/* Direct message form (Resend /api/contact with mailto fallback) */}
         <SpotlightPlaque className="mt-8 bg-basalt/70 p-5 sm:p-8">
           <div className="grid gap-8 lg:grid-cols-12">
             <div className="lg:col-span-5">
               <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-signal">
-                Quick note
+                Direct message
               </span>
               <h2 className="mt-2 font-serif text-2xl font-normal text-ivory sm:text-3xl">
-                Draft an email in seconds.
+                Send a note straight to my inbox.
               </h2>
               <p className="mt-2.5 text-sm leading-relaxed text-stone">
-                Pick a topic, drop a short line, and it opens straight in your
-                mail app with the subject pre-filled.
+                Pick a topic, drop your email and a short note, and I&apos;ll
+                reply directly.
               </p>
               <div className="mt-5 font-mono text-[11px] text-muted">
                 Usually replies within a day.
               </div>
             </div>
 
-            <form onSubmit={handleCompose} className="space-y-4 lg:col-span-7">
+            <form onSubmit={handleSubmit} className="space-y-4 lg:col-span-7">
+              {/* Hidden honeypot against spam bots */}
+              <div className="sr-only" aria-hidden="true">
+                <label htmlFor="contact-website">Website</label>
+                <input
+                  id="contact-website"
+                  type="text"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={website}
+                  onChange={(e) => setWebsite(e.target.value)}
+                />
+              </div>
+
               <div>
                 <div className="mb-2 font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
                   Topic
@@ -196,7 +262,7 @@ export function ContactPage() {
                         type="button"
                         aria-pressed={active}
                         onClick={() => setTopic(item)}
-                        className={`rounded-full border px-3 py-1.5 font-mono text-[11px] transition-colors ${
+                        className={`cursor-pointer rounded-full border px-3 py-1.5 font-mono text-[11px] transition-colors ${
                           active
                             ? "border-signal bg-signal text-obsidian"
                             : "border-rule-strong text-stone hover:border-rule-strong hover:text-ivory"
@@ -209,21 +275,44 @@ export function ContactPage() {
                 </div>
               </div>
 
-              <div>
-                <label
-                  htmlFor="contact-name"
-                  className="mb-1.5 block font-mono text-[10px] uppercase tracking-[0.12em] text-muted"
-                >
-                  Your name
-                </label>
-                <input
-                  id="contact-name"
-                  type="text"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Alex from Acme"
-                  className="w-full rounded-xl border border-rule-strong bg-obsidian/80 px-4 py-2.5 text-sm text-ivory placeholder:text-muted focus:border-signal focus:outline-none"
-                />
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label
+                    htmlFor="contact-name"
+                    className="mb-1.5 block font-mono text-[10px] uppercase tracking-[0.12em] text-muted"
+                  >
+                    Your name
+                  </label>
+                  <input
+                    id="contact-name"
+                    type="text"
+                    required
+                    minLength={2}
+                    maxLength={120}
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Alex from Acme"
+                    className="w-full rounded-xl border border-rule-strong bg-obsidian/80 px-4 py-2.5 text-sm text-ivory placeholder:text-muted focus:border-signal focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="contact-email"
+                    className="mb-1.5 block font-mono text-[10px] uppercase tracking-[0.12em] text-muted"
+                  >
+                    Your email
+                  </label>
+                  <input
+                    id="contact-email"
+                    type="email"
+                    required
+                    maxLength={160}
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="alex@company.com"
+                    className="w-full rounded-xl border border-rule-strong bg-obsidian/80 px-4 py-2.5 text-sm text-ivory placeholder:text-muted focus:border-signal focus:outline-none"
+                  />
+                </div>
               </div>
 
               <div>
@@ -236,6 +325,9 @@ export function ContactPage() {
                 <textarea
                   id="contact-message"
                   rows={3}
+                  required
+                  minLength={10}
+                  maxLength={4000}
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   placeholder="Tell me briefly what you're building or hiring for..."
@@ -243,12 +335,47 @@ export function ContactPage() {
                 />
               </div>
 
-              <div className="flex items-center justify-end">
+              {status === "sent" && (
+                <div
+                  role="status"
+                  className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-2.5 font-mono text-xs text-emerald-300"
+                >
+                  {feedback}
+                </div>
+              )}
+
+              {status === "error" && (
+                <div
+                  role="alert"
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-signal/45 bg-signal/10 px-4 py-2.5 font-mono text-xs text-ivory"
+                >
+                  <span>{feedback}</span>
+                  <button
+                    type="button"
+                    onClick={openMailtoFallback}
+                    className="cursor-pointer underline decoration-signal underline-offset-4 transition-colors hover:text-signal"
+                  >
+                    Open in Mail →
+                  </button>
+                </div>
+              )}
+
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <button
+                  type="button"
+                  onClick={openMailtoFallback}
+                  className="cursor-pointer font-mono text-[11px] text-muted transition-colors hover:text-ivory"
+                >
+                  Prefer mail app? ↗
+                </button>
                 <button
                   type="submit"
-                  className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-ivory px-5 py-2.5 font-mono text-xs font-medium text-obsidian transition-colors hover:bg-signal"
+                  disabled={status === "submitting"}
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-ivory px-5 py-2.5 font-mono text-xs font-medium text-obsidian transition-colors hover:bg-signal disabled:cursor-wait disabled:opacity-60"
                 >
-                  <span>Open in Mail</span>
+                  <span>
+                    {status === "submitting" ? "Sending..." : "Send message"}
+                  </span>
                   <span aria-hidden="true">→</span>
                 </button>
               </div>

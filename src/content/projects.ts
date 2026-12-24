@@ -106,5 +106,44 @@ export const projects: readonly ProjectContent[] = [
     cardTitle: "CYBER//TRACE",
     cardBlurb: "Browser-based investigation challenge portal with team authentication, progressive rounds and live scoring.",
     cardProofIds: ["CYBERTRACE-TEAMS", "CYBERTRACE-PARTICIPANTS"]
+  },
+  {
+    slug: "llmtrust", source: "draft", title: "LLMTrust",
+    subtitle: "AI Evaluation & Hallucination Benchmarking", year: "December 2026",
+    role: "Creator & Sole Developer",
+    stack: ["Python", "FastAPI", "SQLite", "Plotly", "Streamlit"],
+    summary: [
+      "Built a multi-provider LLM hallucination benchmarking workspace supporting OpenRouter, NVIDIA NIM, Gemini, Groq, and local Ollama through unified adapters.",
+      "Curated a 1,790-question evaluation corpus with bounded async concurrency, SQLite response caching, checkpoint/resume recovery, and bootstrap confidence intervals.",
+      "Engineered interactive Plotly reliability views comparing all-question accuracy, reference-mismatch proxy rates, abstention, latency percentiles, and token budgets.",
+      "Recorded 21 experiments, 556 saved responses, and 16 evaluated models inside the local workspace."
+    ],
+    recognition: "Designed for transparent evaluation across 5 LLM providers and 49 discovered free-tier models.",
+    statusNote: "Reports lexical mismatch explicitly as a deterministic reference-mismatch proxy, distinct from full claim-level fact verification.",
+    evidenceIds: ["LLMTRUST-DATASET", "LLMTRUST-PROVIDERS"],
+    cardTitle: "LLMTrust",
+    cardBlurb: "Multi-provider LLM reliability workbench with bounded concurrency, SQLite caching, and bootstrap CIs.",
+    cardProofIds: ["LLMTRUST-DATASET", "LLMTRUST-PROVIDERS"],
+    repoUrl: "https://github.com/UtkarshSrivastava1139/llm-hallucination-benchmark"
+  },
+  {
+    slug: "automind", source: "draft", title: "AutoMind",
+    subtitle: "Formal Languages & Deterministic Engine", year: "2026",
+    role: "Creator & Sole Developer",
+    stack: ["Next.js", "TypeScript", "React Flow", "ELKjs", "Vitest", "Gemini"],
+    summary: [
+      "Architected a monorepo separating a pure TypeScript automata engine (packages/engine) from the interactive Next.js learning studio (apps/web).",
+      "Implemented a 4-stage deterministic pipeline across 13 modules: regex AST parsing, Thompson's NFA construction, subset construction to DFA, and Hopcroft minimization with equivalence checking.",
+      "Paired the graph engine with React Flow and ELKjs auto-layout so students can step through state transitions and inspect minimized automata visually.",
+      "Scoped the Gemini AI layer strictly to natural-language intent parsing and explanations while deterministic code guarantees mathematical correctness."
+    ],
+    recognition: "Backed by 9 Vitest suites verifying pipeline equivalence and edge-case regex grammars; deployed live on Vercel.",
+    statusNote: "The LLM never generates automaton transition tables directly; every state machine is verified by the TypeScript engine.",
+    evidenceIds: ["AUTOMIND-PIPELINE", "AUTOMIND-TESTS"],
+    cardTitle: "AutoMind",
+    cardBlurb: "Interactive automata studio built on a deterministic 4-stage TypeScript regex-to-DFA engine.",
+    cardProofIds: ["AUTOMIND-PIPELINE", "AUTOMIND-TESTS"],
+    liveUrl: "https://automind-eight.vercel.app",
+    repoUrl: "https://github.com/UtkarshSrivastava1139/AutoMind"
   }
 ];

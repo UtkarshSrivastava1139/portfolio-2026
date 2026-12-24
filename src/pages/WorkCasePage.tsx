@@ -31,6 +31,8 @@ export function WorkCasePage() {
   }
 
   const currentIdx = projects.findIndex((p) => p.slug === project.slug);
+  const prevProject =
+    projects[(currentIdx - 1 + projects.length) % projects.length];
   const nextProject = projects[(currentIdx + 1) % projects.length];
 
   return (
@@ -193,18 +195,40 @@ export function WorkCasePage() {
         </div>
       </section>
 
-      {nextProject && (
-        <div className="mt-20 flex items-center justify-between border-t border-rule pt-8">
-          <span className="font-mono text-xs uppercase tracking-wider text-muted">
-            Next project
-          </span>
-          <Link
-            to={`/work/${nextProject.slug}`}
-            className="font-serif text-2xl italic text-ivory transition-colors hover:text-signal sm:text-3xl"
-          >
-            {nextProject.title} →
-          </Link>
-        </div>
+      {(prevProject || nextProject) && (
+        <nav
+          aria-label="Project navigation"
+          className="mt-20 grid gap-6 border-t border-rule pt-8 sm:grid-cols-2"
+        >
+          {prevProject ? (
+            <Link
+              to={`/work/${prevProject.slug}`}
+              className="group flex flex-col items-start gap-1"
+            >
+              <span className="font-mono text-[10px] uppercase tracking-wider text-muted">
+                ← Previous project
+              </span>
+              <span className="font-serif text-xl italic text-ivory transition-colors group-hover:text-signal sm:text-2xl">
+                {prevProject.cardTitle}
+              </span>
+            </Link>
+          ) : (
+            <div />
+          )}
+          {nextProject && (
+            <Link
+              to={`/work/${nextProject.slug}`}
+              className="group flex flex-col items-start gap-1 sm:items-end sm:text-right"
+            >
+              <span className="font-mono text-[10px] uppercase tracking-wider text-muted">
+                Next project →
+              </span>
+              <span className="font-serif text-xl italic text-ivory transition-colors group-hover:text-signal sm:text-2xl">
+                {nextProject.cardTitle}
+              </span>
+            </Link>
+          )}
+        </nav>
       )}
     </article>
   );

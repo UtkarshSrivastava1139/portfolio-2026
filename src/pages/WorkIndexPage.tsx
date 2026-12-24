@@ -6,7 +6,6 @@ import {
   getWorkBySlug,
   profile,
   projectCardMeta,
-  projects,
 } from "../data/uiConfig";
 import {
   CORE_ENGINEERING_PROJECTS,
@@ -45,7 +44,7 @@ export function WorkIndexPage() {
   );
 
   const totalCount =
-    projects.length + CORE_ENGINEERING_PROJECTS.length + MORE_PROJECTS.length;
+    flagshipOrder.length + CORE_ENGINEERING_PROJECTS.length + MORE_PROJECTS.length;
 
   return (
     <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-22 lg:px-10">
@@ -75,8 +74,8 @@ export function WorkIndexPage() {
             const count =
               opt.id === "all"
                 ? totalCount
-                : projects.filter((p) =>
-                    (FLAGSHIP_CATEGORIES[p.slug] ?? []).includes(opt.id as Exclude<WorkCategory, "all">),
+                : flagshipOrder.filter((slug) =>
+                    (FLAGSHIP_CATEGORIES[slug] ?? []).includes(opt.id as Exclude<WorkCategory, "all">),
                   ).length +
                   CORE_ENGINEERING_PROJECTS.filter((c) =>
                     c.categories.includes(opt.id as Exclude<WorkCategory, "all">),
@@ -291,7 +290,11 @@ export function WorkIndexPage() {
                 className="group overflow-hidden bg-basalt/75 transition-transform duration-300 hover:-translate-y-0.5"
               >
                 <div className="flex h-full flex-col">
-                  <div className="flex flex-col items-center gap-2.5 border-b border-rule bg-obsidian/80 p-3 sm:p-4">
+                  <Link
+                    to={`/work/${item.id}`}
+                    aria-label={`Open ${item.name} case study`}
+                    className="flex flex-col items-center gap-2.5 border-b border-rule bg-obsidian/80 p-3 sm:p-4"
+                  >
                     <div className="flex aspect-[16/9] w-full items-center justify-center overflow-hidden rounded-lg border border-rule bg-basalt">
                       <img
                         src={item.image}
@@ -308,7 +311,7 @@ export function WorkIndexPage() {
                     <p className="w-full font-mono text-[10px] tracking-[0.04em] text-muted">
                       {item.caption}
                     </p>
-                  </div>
+                  </Link>
 
                   <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
                     <div>
@@ -317,7 +320,12 @@ export function WorkIndexPage() {
                         <span>{item.year}</span>
                       </div>
                       <h3 className="wordmark-condensed mt-2.5 text-3xl tracking-tight text-ivory">
-                        {item.name}
+                        <Link
+                          to={`/work/${item.id}`}
+                          className="transition-colors hover:text-signal"
+                        >
+                          {item.name}
+                        </Link>
                       </h3>
                       <p className="mt-2.5 text-sm leading-relaxed text-stone">
                         {item.blurb}
@@ -345,12 +353,19 @@ export function WorkIndexPage() {
                     </div>
 
                     <div className="mt-5 flex flex-wrap gap-2.5">
+                      <Link
+                        to={`/work/${item.id}`}
+                        className="inline-flex items-center gap-1.5 rounded-full bg-signal px-4 py-1.5 font-mono text-xs font-medium text-obsidian transition-opacity hover:opacity-90"
+                      >
+                        <span>Case study</span>
+                        <span aria-hidden="true">→</span>
+                      </Link>
                       {item.liveUrl && (
                         <a
                           href={item.liveUrl}
                           target="_blank"
                           rel="noreferrer"
-                          className="inline-flex items-center gap-1.5 rounded-full bg-signal px-4 py-1.5 font-mono text-xs font-medium text-obsidian transition-opacity hover:opacity-90"
+                          className="inline-flex items-center gap-1.5 rounded-full border border-rule-strong px-4 py-1.5 font-mono text-xs font-medium text-ivory transition-colors hover:border-signal hover:text-signal"
                         >
                           <span>{item.liveLabel ?? "Live site"}</span>
                           <span aria-hidden="true">↗</span>
@@ -360,13 +375,9 @@ export function WorkIndexPage() {
                         href={item.repoUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 font-mono text-xs font-medium transition-colors ${
-                          item.liveUrl
-                            ? "border border-rule-strong text-ivory hover:border-signal hover:text-signal"
-                            : "bg-signal text-obsidian hover:opacity-90"
-                        }`}
+                        className="inline-flex items-center gap-1.5 rounded-full border border-rule-strong px-4 py-1.5 font-mono text-xs font-medium text-ivory transition-colors hover:border-signal hover:text-signal"
                       >
-                        <span>Explore on GitHub</span>
+                        <span>GitHub</span>
                         <span aria-hidden="true">↗</span>
                       </a>
                     </div>

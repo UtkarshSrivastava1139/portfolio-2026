@@ -624,7 +624,7 @@ export function LifePage() {
         <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2">
           <h2
             id="rotation-heading"
-            className="font-mono text-xs uppercase tracking-[0.14em] text-signal"
+            className="scroll-mt-24 font-mono text-xs uppercase tracking-[0.14em] text-signal"
           >
             On rotation
           </h2>
