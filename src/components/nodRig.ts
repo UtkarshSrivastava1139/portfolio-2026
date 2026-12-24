@@ -23,6 +23,10 @@ export interface NodRig {
   rightLeg: NodLegRig;
   shadowMesh: THREE.Mesh;
   shadowMat: THREE.MeshBasicMaterial;
+  scannerGroup: THREE.Group;
+  scannerConeMat: THREE.MeshBasicMaterial;
+  scannerRing: THREE.Mesh;
+  scannerRingMat: THREE.MeshBasicMaterial;
   dispose: () => void;
 }
 
@@ -260,6 +264,60 @@ function createThrusterTexture(): THREE.CanvasTexture {
   return tex;
 }
 
+/** Procedural optical grid-scanner texture fading cleanly to zero at far aperture. */
+function createScannerTexture(): THREE.CanvasTexture {
+  const w = 256;
+  const h = 256;
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d")!;
+  ctx.clearRect(0, 0, w, h);
+
+  // Soft volumetric amber beam gradient (top = lens mouth, bottom = far fade)
+  const beam = ctx.createLinearGradient(0, 0, 0, h);
+  beam.addColorStop(0, "rgba(255, 182, 102, 0.52)");
+  beam.addColorStop(0.18, "rgba(255, 104, 34, 0.30)");
+  beam.addColorStop(0.62, "rgba(255, 90, 31, 0.14)");
+  beam.addColorStop(1, "rgba(255, 90, 31, 0)");
+  ctx.fillStyle = beam;
+  ctx.fillRect(0, 0, w, h);
+
+  // Fine horizontal & vertical scanner grid lines
+  ctx.strokeStyle = "rgba(255, 174, 96, 0.55)";
+  ctx.lineWidth = 1.4;
+  for (let y = 16; y < h; y += 22) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(w, y);
+    ctx.stroke();
+  }
+  ctx.strokeStyle = "rgba(255, 128, 52, 0.42)";
+  ctx.lineWidth = 1.1;
+  for (let x = 0; x < w; x += 24) {
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, h);
+    ctx.stroke();
+  }
+
+  // Mask bottom edge smoothly so the grid never shows a hard boundary
+  ctx.globalCompositeOperation = "destination-in";
+  const mask = ctx.createLinearGradient(0, 0, 0, h);
+  mask.addColorStop(0, "rgba(255,255,255,1)");
+  mask.addColorStop(0.55, "rgba(255,255,255,0.8)");
+  mask.addColorStop(0.88, "rgba(255,255,255,0.2)");
+  mask.addColorStop(1, "rgba(255,255,255,0)");
+  ctx.fillStyle = mask;
+  ctx.fillRect(0, 0, w, h);
+  ctx.globalCompositeOperation = "source-over";
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  return tex;
+}
+
 /** Construct a single chunky articulated mechanical leg matching NOD's silhouette. */
 function buildLeg(
   side: 1 | -1,
@@ -396,6 +454,7 @@ export function buildNodRig(): NodRig {
   const eyeTex = createEyeLensTexture();
   const shadowTex = createShadowTexture();
   const thrusterTex = createThrusterTexture();
+  const scannerTex = createScannerTexture();
 
   // Matte bead-blasted dark basalt chassis (reads warmly against #0b0b0c obsidian)
   const shellMat = new THREE.MeshStandardMaterial({
@@ -585,6 +644,41 @@ export function buildNodRig(): NodRig {
   glassDome.position.z = 0.095;
   eyeMount.add(glassDome);
 
+  // Rare volumetric tungsten-amber optical scanner beam (toggled by NodMascot)
+  const scannerGroup = new THREE.Group();
+  scannerGroup.position.z = 0.11;
+  scannerGroup.visible = false;
+  eyeMount.add(scannerGroup);
+
+  const scannerConeMat = new THREE.MeshBasicMaterial({
+    map: scannerTex,
+    color: "#ff8c3a",
+    transparent: true,
+    opacity: 0,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+  });
+  const scannerConeGeo = new THREE.CylinderGeometry(0.18, 0.6, 1.05, 32, 1, true);
+  // Orient cylinder so narrow mouth sits at z=0 and flares smoothly outward along +Z
+  scannerConeGeo.rotateX(-Math.PI / 2);
+  scannerConeGeo.translate(0, 0, 0.525);
+  const scannerCone = new THREE.Mesh(scannerConeGeo, scannerConeMat);
+  scannerGroup.add(scannerCone);
+
+  const scannerRingMat = new THREE.MeshBasicMaterial({
+    color: "#ffcf86",
+    transparent: true,
+    opacity: 0,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+  });
+  const scannerRing = new THREE.Mesh(
+    new THREE.TorusGeometry(1, 0.015, 10, 40),
+    scannerRingMat,
+  );
+  scannerGroup.add(scannerRing);
+
   // 3. Spring-damped flexible antenna + glowing amber beacon tip
   const antennaPivot = new THREE.Group();
   antennaPivot.position.set(0, 0.54, -0.14);
@@ -672,6 +766,7 @@ export function buildNodRig(): NodRig {
     eyeTex.dispose();
     shadowTex.dispose();
     thrusterTex.dispose();
+    scannerTex.dispose();
   };
 
   return {
@@ -689,6 +784,10 @@ export function buildNodRig(): NodRig {
     rightLeg,
     shadowMesh,
     shadowMat,
+    scannerGroup,
+    scannerConeMat,
+    scannerRing,
+    scannerRingMat,
     dispose,
   };
 }

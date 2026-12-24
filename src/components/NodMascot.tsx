@@ -134,6 +134,14 @@ export function NodMascot({
   // Natural blinking timer
   const blinkRef = useRef({ timer: 2.6, progress: 0, active: false });
 
+  // Rare volumetric tungsten-amber eye scanner state
+  const scanRef = useRef({
+    active: false,
+    t: 0,
+    dur: 1.38,
+    nextAt: 0,
+  });
+
   // Jump / spin impulse state
   const hopRef = useRef<{
     active: boolean;
@@ -331,6 +339,7 @@ export function NodMascot({
     posRef.current = { x: initX, y: initY };
     targetRef.current = { x: initX, y: initY };
     nextDecisionRef.current = performance.now() + (mobileMode ? 2400 : 4200);
+    scanRef.current.nextAt = performance.now() + (mobileMode ? 8500 : 6500);
 
     const onPointerMove = (e: PointerEvent) => {
       pointerRef.current.x = e.clientX;
@@ -793,15 +802,65 @@ export function NodMascot({
       rig.lidBottom.visible = lidClose > 0.015;
 
       // Subtle eye iris twist & glow pulse (dims calmly while sleeping)
+      const scan = scanRef.current;
+      const canScan =
+        !sleepingRef.current &&
+        !assistantOpenRef.current &&
+        !reducedMotion &&
+        !hidden &&
+        !scrolling &&
+        !hopRef.current.active &&
+        modeRef.current !== "recalibrating";
+
+      if (!scan.active && canScan && now >= scan.nextAt) {
+        scan.active = true;
+        scan.t = 0;
+        scan.nextAt = now + 22000 + Math.random() * 14000;
+      }
+
+      let scanStrength = 0;
+      if (scan.active) {
+        scan.t += dt;
+        const p = Math.min(1, scan.t / scan.dur);
+        if (!canScan || p >= 1) {
+          scan.active = false;
+          rig.scannerGroup.visible = false;
+          rig.scannerConeMat.opacity = 0;
+          rig.scannerRingMat.opacity = 0;
+        } else {
+          // Smooth envelope: quick fade-in, steady hold, crisp fade-out
+          const env =
+            p < 0.16 ? p / 0.16 : p > 0.82 ? (1 - p) / 0.18 : 1;
+          scanStrength = env;
+          // Two smooth outward pulses across the volumetric cone
+          const sweep = (p * 1.95) % 1;
+          const ringZ = 0.08 + sweep * 0.86;
+          const ringR = 0.2 + sweep * 0.36;
+
+          rig.scannerGroup.visible = true;
+          rig.scannerConeMat.opacity = 0.78 * env;
+          if (rig.scannerConeMat.map) {
+            rig.scannerConeMat.map.offset.x = (t * 0.08) % 1;
+          }
+          rig.scannerRing.position.z = ringZ;
+          rig.scannerRing.scale.set(ringR, ringR, 1);
+          rig.scannerRingMat.opacity = 0.72 * env * Math.sin(sweep * Math.PI);
+        }
+      }
+
       const pulse = sleepingRef.current
         ? 0.45 + 0.14 * Math.sin(t * 1.4)
-        : 1 + 0.08 * Math.sin(t * 2.6);
+        : 1 + scanStrength * 0.32 + 0.08 * Math.sin(t * 2.6);
       rig.eyeGlowMat.color.setScalar(pulse);
       rig.beaconMat.emissiveIntensity = sleepingRef.current
         ? 0.35 + 0.2 * Math.sin(t * 1.4)
-        : 2.0 + hoverB * 1.1 + 0.25 * Math.sin(t * 3.8);
-      rig.beaconLight.intensity = sleepingRef.current ? 0.25 : 1.15 + hoverB * 0.85;
-      rig.trimMat.emissiveIntensity = sleepingRef.current ? 0.3 : 1.4 + hoverB * 0.7;
+        : 2.0 + hoverB * 1.1 + scanStrength * 0.9 + 0.25 * Math.sin(t * 3.8);
+      rig.beaconLight.intensity = sleepingRef.current
+        ? 0.25
+        : 1.15 + hoverB * 0.85 + scanStrength * 0.7;
+      rig.trimMat.emissiveIntensity = sleepingRef.current
+        ? 0.3
+        : 1.4 + hoverB * 0.7 + scanStrength * 0.6;
 
       // Subtle living iris look offset inside recessed bezel
       if (pointerFresh && !sleepingRef.current) {
