@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect } from "react";
 import { Link, Route, Routes, useLocation } from "react-router";
 import { Shell } from "./components/Shell";
+import { MusicProvider } from "./context/MusicContext";
 import { HomePage } from "./pages/HomePage";
 import routeMeta from "./routes.json";
 
@@ -78,19 +79,21 @@ function NotFoundPage() {
 
 export function App() {
   return (
-    <Shell>
-      <RouteTitleSync />
-      <Suspense fallback={<RouteFallback />}>
-        <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/work" element={<WorkIndexPage />} />
-          <Route path="/work/:slug" element={<WorkCasePage />} />
-          <Route path="/about" element={<AboutPage />} />
-          <Route path="/life" element={<LifePage />} />
-          <Route path="/contact" element={<ContactPage />} />
-          <Route path="*" element={<NotFoundPage />} />
-        </Routes>
-      </Suspense>
-    </Shell>
+    <MusicProvider>
+      <Shell>
+        <RouteTitleSync />
+        <Suspense fallback={<RouteFallback />}>
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/work" element={<WorkIndexPage />} />
+            <Route path="/work/:slug" element={<WorkCasePage />} />
+            <Route path="/about" element={<AboutPage />} />
+            <Route path="/life" element={<LifePage />} />
+            <Route path="/contact" element={<ContactPage />} />
+            <Route path="*" element={<NotFoundPage />} />
+          </Routes>
+        </Suspense>
+      </Shell>
+    </MusicProvider>
   );
 }

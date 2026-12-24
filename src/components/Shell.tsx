@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Link, useLocation } from "react-router";
+import { useMusic } from "../context/MusicContext";
 import { profile, v3Config } from "../data/uiConfig";
 import { NodLoader } from "./NodLoader";
 
@@ -34,6 +35,7 @@ export function Shell({ children }: { children: ReactNode }) {
     getDesktopFine,
     () => false,
   );
+  const { isPlaying: musicPlaying, activeTrack } = useMusic();
 
   // Enable first-visit boot curtain strictly on client when head flag is present
   useEffect(() => {
@@ -221,6 +223,8 @@ export function Shell({ children }: { children: ReactNode }) {
             hideInCommitPulse={false}
             assistantOpen={assistantOpen}
             reactNonce={reactNonce}
+            musicPlaying={musicPlaying}
+            musicBpm={activeTrack?.bpm ?? 100}
             onOpenAssistant={openAssistant}
           />
         </Suspense>
@@ -234,6 +238,8 @@ export function Shell({ children }: { children: ReactNode }) {
             hideInCommitPulse={false}
             assistantOpen={assistantOpen}
             reactNonce={reactNonce}
+            musicPlaying={musicPlaying}
+            musicBpm={activeTrack?.bpm ?? 100}
             onOpenAssistant={openAssistant}
             onWebglError={() => setMobileWebglFailed(true)}
           />

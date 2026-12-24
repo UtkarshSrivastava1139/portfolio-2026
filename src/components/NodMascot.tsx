@@ -83,6 +83,8 @@ interface NodMascotProps {
   mobileMode?: boolean;
   assistantOpen?: boolean;
   reactNonce?: number;
+  musicPlaying?: boolean;
+  musicBpm?: number;
   onOpenAssistant?: () => void;
   onWebglError?: () => void;
 }
@@ -93,6 +95,8 @@ export function NodMascot({
   mobileMode = false,
   assistantOpen = false,
   reactNonce = 0,
+  musicPlaying = false,
+  musicBpm = 100,
   onOpenAssistant,
   onWebglError,
 }: NodMascotProps) {
@@ -116,6 +120,11 @@ export function NodMascot({
   const sleepingRef = useRef(false);
   const pulseHiddenRef = useRef(false);
   const assistantOpenRef = useRef(false);
+  const musicPlayingRef = useRef(false);
+  const musicBpmRef = useRef(100);
+  const dancePhaseRef = useRef(0);
+  const danceBlendRef = useRef(0);
+  const nextDanceSpinRef = useRef(0);
   const prevReactNonceRef = useRef(0);
   const modeRef = useRef<Mode>("resting");
 
@@ -198,6 +207,14 @@ export function NodMascot({
       sleepingRef.current = false;
     }
   }, [assistantOpen]);
+
+  useEffect(() => {
+    musicPlayingRef.current = musicPlaying;
+    musicBpmRef.current = musicBpm;
+    if (musicPlaying) {
+      nextDanceSpinRef.current = performance.now() + 5500;
+    }
+  }, [musicPlaying, musicBpm]);
 
   // Joyful little blink + hop when Nod replies inside the open guide panel
   useEffect(() => {
@@ -707,7 +724,41 @@ export function NodMascot({
       );
       const hoverB = hoverBlendRef.current;
 
-      // 2. Real alternating 3D walk cycle vs floating hover legs!
+      // 2. Real alternating 3D walk cycle vs floating hover legs vs beat-synced dance groove!
+      const isDancing =
+        musicPlayingRef.current &&
+        !sleepingRef.current &&
+        !reducedMotion &&
+        !hidden;
+      danceBlendRef.current = THREE.MathUtils.lerp(
+        danceBlendRef.current,
+        isDancing ? 1 : 0,
+        Math.min(1, dt * 5),
+      );
+      const danceB = danceBlendRef.current;
+      if (isDancing) {
+        dancePhaseRef.current += dt * (musicBpmRef.current / 60) * Math.PI * 2;
+        if (!hopRef.current.active && !assistantOpenRef.current && now >= nextDanceSpinRef.current) {
+          hopRef.current = {
+            active: true,
+            t: 0,
+            dur: 0.72,
+            height: mobileMode ? 36 : 56,
+            fromX: pos.x,
+            toX: pos.x,
+            fromY: pos.y,
+            toY: pos.y,
+            spinStart: yawRef.current,
+          };
+          nextDanceSpinRef.current = now + 8500 + Math.random() * 3500;
+        }
+      }
+      const d = dancePhaseRef.current;
+      const danceBounce = Math.abs(Math.sin(d * 0.5)) * 0.14 * danceB;
+      const danceSway = Math.sin(d * 0.5) * 0.22 * danceB;
+      const danceNod = Math.abs(Math.sin(d * 0.5)) * 0.24 * danceB;
+      const danceTwist = Math.sin(d * 0.25) * 0.28 * danceB;
+
       gaitPhaseRef.current += dt * (walkEffort * 7.8 + 0.65);
       const g = gaitPhaseRef.current;
 
@@ -717,11 +768,11 @@ export function NodMascot({
       const idleBreath = Math.sin(t * 1.9) * 0.018 * (1 - walkEffort);
       const sleepSink = sleepingRef.current ? -0.11 : 0;
 
-      rig.root.position.y = bobWalk + hoverFloat + sleepSink;
-      rig.root.rotation.y = yawRef.current;
-      rig.root.rotation.z = rollRef.current + swayWalk;
-      rig.body.rotation.x = pitchRef.current + walkEffort * 0.11 + hoverB * 0.08;
-      rig.body.position.y = 0.08 + idleBreath;
+      rig.root.position.y = bobWalk + hoverFloat + danceBounce + sleepSink;
+      rig.root.rotation.y = yawRef.current + danceTwist;
+      rig.root.rotation.z = rollRef.current + swayWalk + danceSway;
+      rig.body.rotation.x = pitchRef.current + walkEffort * 0.11 + hoverB * 0.08 + danceNod;
+      rig.body.position.y = 0.08 + idleBreath + danceBounce * 0.28;
 
       // Animate both articulated legs cleanly
       const animateLeg = (
@@ -730,8 +781,12 @@ export function NodMascot({
         side: 1 | -1,
       ) => {
         const phase = g + phaseOffset;
-        const swing = Math.sin(phase) * 0.62 * walkEffort;
-        const lift = Math.max(0, Math.cos(phase)) * 0.42 * walkEffort;
+        const swing =
+          Math.sin(phase) * 0.62 * walkEffort +
+          Math.sin(d * 0.5 + phaseOffset) * 0.34 * danceB;
+        const lift =
+          Math.max(0, Math.cos(phase)) * 0.42 * walkEffort +
+          Math.max(0, Math.sin(d * 0.5 + phaseOffset)) * 0.36 * danceB;
 
         // Grounded sleep squat
         const sleepHip = sleepingRef.current ? -0.22 : 0;
@@ -848,19 +903,20 @@ export function NodMascot({
         }
       }
 
+      const dancePulse = danceB * Math.abs(Math.sin(d * 0.5));
       const pulse = sleepingRef.current
         ? 0.45 + 0.14 * Math.sin(t * 1.4)
-        : 1 + scanStrength * 0.32 + 0.08 * Math.sin(t * 2.6);
+        : 1 + scanStrength * 0.32 + dancePulse * 0.22 + 0.08 * Math.sin(t * 2.6);
       rig.eyeGlowMat.color.setScalar(pulse);
       rig.beaconMat.emissiveIntensity = sleepingRef.current
         ? 0.35 + 0.2 * Math.sin(t * 1.4)
-        : 2.0 + hoverB * 1.1 + scanStrength * 0.9 + 0.25 * Math.sin(t * 3.8);
+        : 2.0 + hoverB * 1.1 + scanStrength * 0.9 + dancePulse * 1.2 + 0.25 * Math.sin(t * 3.8);
       rig.beaconLight.intensity = sleepingRef.current
         ? 0.25
-        : 1.15 + hoverB * 0.85 + scanStrength * 0.7;
+        : 1.15 + hoverB * 0.85 + scanStrength * 0.7 + dancePulse * 0.8;
       rig.trimMat.emissiveIntensity = sleepingRef.current
         ? 0.3
-        : 1.4 + hoverB * 0.7 + scanStrength * 0.6;
+        : 1.4 + hoverB * 0.7 + scanStrength * 0.6 + dancePulse * 0.9;
 
       // Subtle living iris look offset inside recessed bezel
       if (pointerFresh && !sleepingRef.current) {
@@ -1020,6 +1076,14 @@ export function NodMascot({
         {sleeping && !assistantOpen && (
           <span className="nod3d-zzz" aria-hidden="true">
             z z
+          </span>
+        )}
+
+        {musicPlaying && !sleeping && !reducedMotion && (
+          <span className="nod3d-notes" aria-hidden="true">
+            <span>♪</span>
+            <span>♫</span>
+            <span>♪</span>
           </span>
         )}
 

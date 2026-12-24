@@ -1,5 +1,11 @@
 import { useEffect, useState, type CSSProperties, type PointerEvent } from "react";
 import { Link } from "react-router";
+import { MusicPill } from "./MusicPill";
+import {
+  MUSIC_TRACKS,
+  pickRandomTrackPair,
+  type MusicTrack,
+} from "../data/musicTracks";
 import { lifePhotos, photoDumpItems, profile } from "../data/uiConfig";
 
 interface OrbitCard {
@@ -134,7 +140,7 @@ const ORBIT_CARDS: readonly OrbitCard[] = [
     src: photoDumpItems[3].src, // ICSETI 2026 presenting (1280x847 => 3:2!)
     alt: photoDumpItems[3].alt,
     left: "39%",
-    top: "67%",
+    top: "72%",
     sizeClass: "sm:w-44 lg:w-56",
     aspectClass: "aspect-[3/2]",
     rotate: 3,
@@ -150,7 +156,7 @@ const ORBIT_CARDS: readonly OrbitCard[] = [
     src: photoDumpItems[7].src, // NCEA-SSEM 2026 presenting (3:2)
     alt: photoDumpItems[7].alt,
     left: "59%",
-    top: "72%",
+    top: "75%",
     sizeClass: "sm:w-36 lg:w-48",
     aspectClass: "aspect-[3/2]",
     rotate: -4,
@@ -242,6 +248,22 @@ export function PhotoDumpStrip() {
     origY: number;
     moved: boolean;
   } | null>(null);
+  // SSR-safe deterministic initial pair, randomized gently on client mount
+  const [featuredTracks, setFeaturedTracks] = useState<[MusicTrack, MusicTrack]>([
+    MUSIC_TRACKS[0],
+    MUSIC_TRACKS[2],
+  ]);
+
+  useEffect(() => {
+    const id = window.setTimeout(() => {
+      setFeaturedTracks(pickRandomTrackPair());
+    }, 0);
+    return () => window.clearTimeout(id);
+  }, []);
+
+  const shuffleTracks = () => {
+    setFeaturedTracks((prev) => pickRandomTrackPair(prev.map((t) => t.id)));
+  };
 
   useEffect(() => {
     if (!selected) return;
@@ -305,9 +327,9 @@ export function PhotoDumpStrip() {
       />
 
       {/* Full-bleed desktop orbit stage / clean stacked mobile layout */}
-      <div className="relative mx-auto flex min-h-[580px] flex-col justify-between px-4 py-16 sm:min-h-[640px] sm:justify-start sm:px-6 lg:min-h-[700px]">
+      <div className="relative mx-auto flex min-h-[580px] flex-col justify-between px-4 py-14 sm:min-h-[680px] sm:justify-start sm:px-6 lg:min-h-[760px]">
         {/* Centered typographic anchor */}
-        <div className="relative z-30 mx-auto max-w-xl text-center sm:pt-20 lg:pt-24">
+        <div className="relative z-30 mx-auto max-w-xl text-center sm:pt-10 lg:pt-14">
           <div className="font-serif text-3xl italic leading-none text-stone sm:text-4xl lg:text-[2.75rem]">
             Moments on
           </div>
@@ -336,6 +358,27 @@ export function PhotoDumpStrip() {
               <span>Life</span>
               <span aria-hidden="true">→</span>
             </Link>
+          </div>
+
+          {/* Two curated listening pills (random pair per visit + shuffle) */}
+          <div className="mt-5 flex flex-col items-center gap-2">
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <MusicPill
+                track={featuredTracks[0]}
+                tiltClass="sm:-rotate-[1.5deg] hover:rotate-0"
+              />
+              <MusicPill
+                track={featuredTracks[1]}
+                tiltClass="sm:rotate-[1.5deg] hover:rotate-0"
+              />
+            </div>
+            <button
+              type="button"
+              onClick={shuffleTracks}
+              className="cursor-pointer font-mono text-[10px] tracking-[0.08em] text-muted transition-colors hover:text-signal"
+            >
+              ↻ Shuffle · 30s preview
+            </button>
           </div>
 
           {Object.keys(offsets).length > 0 && (

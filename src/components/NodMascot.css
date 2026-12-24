@@ -111,6 +111,62 @@
   animation: nod3d-zzz 2.8s ease-in-out infinite;
 }
 
+.nod3d-notes {
+  position: absolute;
+  left: 50%;
+  top: 12%;
+  width: 72px;
+  height: 44px;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.nod3d-notes span {
+  position: absolute;
+  bottom: 0;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--nod-signal);
+  text-shadow: 0 0 10px rgba(255, 90, 31, 0.7);
+  opacity: 0;
+  animation: nod3d-note-rise 2.2s ease-out infinite;
+}
+
+.nod3d-notes span:nth-child(1) {
+  left: 6px;
+  animation-delay: 0s;
+}
+
+.nod3d-notes span:nth-child(2) {
+  left: 30px;
+  font-size: 16px;
+  animation-delay: 0.72s;
+}
+
+.nod3d-notes span:nth-child(3) {
+  left: 54px;
+  font-size: 12px;
+  animation-delay: 1.44s;
+}
+
+@keyframes nod3d-note-rise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0) rotate(-10deg) scale(0.75);
+  }
+  20% {
+    opacity: 0.95;
+  }
+  70% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(10px, -28px, 0) rotate(14deg) scale(1.1);
+  }
+}
+
 @keyframes nod3d-zzz {
   0%, 100% {
     opacity: 0.25;

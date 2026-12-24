@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
+import { MusicPill } from "../components/MusicPill";
 import { SpotlightPlaque } from "../components/SpotlightPlaque";
+import { MUSIC_TRACKS } from "../data/musicTracks";
 import {
   featuredCertificates,
   lifeBento,
@@ -613,6 +615,26 @@ export function LifePage() {
                 </div>
               </div>
             </SpotlightPlaque>
+          ))}
+        </div>
+      </section>
+
+      {/* Band 6: On Rotation (shared global audio + Nod dance mode) */}
+      <section aria-labelledby="rotation-heading" className="mt-16 border-t border-rule pt-12">
+        <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2">
+          <h2
+            id="rotation-heading"
+            className="font-mono text-xs uppercase tracking-[0.14em] text-signal"
+          >
+            On rotation
+          </h2>
+          <span className="font-mono text-[11px] text-muted">
+            30s previews · Nod grooves along when playing
+          </span>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {MUSIC_TRACKS.map((track) => (
+            <MusicPill key={track.id} track={track} variant="shelf" />
           ))}
         </div>
       </section>
