@@ -1,9 +1,9 @@
 {
   "username": "UtkarshSrivastava1139",
   "profileUrl": "https://github.com/UtkarshSrivastava1139",
-  "totalLastYear": 938,
-  "activeDays": 97,
-  "currentStreak": 1,
+  "totalLastYear": 952,
+  "activeDays": 98,
+  "currentStreak": 2,
   "longestStreak": 9,
   "peakDay": {
     "date": "2026-07-04",
@@ -13,27 +13,27 @@
   "languages": [
     {
       "name": "TypeScript",
-      "bytes": 3333248,
-      "percent": 56.9
+      "bytes": 3391149,
+      "percent": 57.3
     },
     {
       "name": "Python",
       "bytes": 1027417,
-      "percent": 17.6
+      "percent": 17.4
     },
     {
       "name": "HTML",
       "bytes": 733487,
-      "percent": 12.5
+      "percent": 12.4
     },
     {
       "name": "Jupyter Notebook",
       "bytes": 405007,
-      "percent": 6.9
+      "percent": 6.8
     },
     {
       "name": "CSS",
-      "bytes": 212681,
+      "bytes": 214405,
       "percent": 3.6
     }
   ],
@@ -404,11 +404,11 @@
     },
     {
       "startDate": "2026-12-20",
-      "endDate": "2026-12-24",
-      "total": 16,
+      "endDate": "2026-12-25",
+      "total": 30,
       "peakCount": 16,
       "peakDate": "2026-12-23"
     }
   ],
-  "fetchedAt": "2026-12-24T11:08:00.542Z"
+  "fetchedAt": "2026-12-25T11:17:45.484Z"
 }
