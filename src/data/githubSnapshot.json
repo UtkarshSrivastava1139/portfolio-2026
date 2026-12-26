@@ -3,7 +3,7 @@
   "profileUrl": "https://github.com/UtkarshSrivastava1139",
   "totalLastYear": 952,
   "activeDays": 98,
-  "currentStreak": 2,
+  "currentStreak": 0,
   "longestStreak": 9,
   "peakDay": {
     "date": "2026-07-04",
@@ -404,11 +404,11 @@
     },
     {
       "startDate": "2026-12-20",
-      "endDate": "2026-12-25",
+      "endDate": "2026-12-26",
       "total": 30,
       "peakCount": 16,
       "peakDate": "2026-12-23"
     }
   ],
-  "fetchedAt": "2026-12-25T11:17:45.484Z"
+  "fetchedAt": "2026-12-26T10:46:36.131Z"
 }
