@@ -2,7 +2,7 @@
   "username": "UtkarshSrivastava1139",
   "profileUrl": "https://github.com/UtkarshSrivastava1139",
   "totalLastYear": 952,
-  "activeDays": 98,
+  "activeDays": 97,
   "currentStreak": 0,
   "longestStreak": 9,
   "peakDay": {
@@ -38,13 +38,6 @@
     }
   ],
   "weeks": [
-    {
-      "startDate": "2025-12-21",
-      "endDate": "2025-12-27",
-      "total": 6,
-      "peakCount": 6,
-      "peakDate": "2025-12-21"
-    },
     {
       "startDate": "2025-12-28",
       "endDate": "2026-01-03",
@@ -408,7 +401,14 @@
       "total": 30,
       "peakCount": 16,
       "peakDate": "2026-12-23"
+    },
+    {
+      "startDate": "2026-12-27",
+      "endDate": "2026-12-27",
+      "total": 0,
+      "peakCount": 0,
+      "peakDate": "2026-12-27"
     }
   ],
-  "fetchedAt": "2026-12-26T10:46:36.131Z"
+  "fetchedAt": "2026-12-27T10:55:49.603Z"
 }
