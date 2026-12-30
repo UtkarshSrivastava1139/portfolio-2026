@@ -21,14 +21,8 @@ interface NetworkInformationLike {
 
 function shouldSkipMobile3d(): boolean {
   const nav = navigator as Navigator & { connection?: NetworkInformationLike };
-  const conn = nav.connection;
-  if (!conn) return false;
-  if (conn.saveData) return true;
-  return (
-    conn.effectiveType === "slow-2g" ||
-    conn.effectiveType === "2g" ||
-    conn.effectiveType === "3g"
-  );
+  // Only honor explicit user Data-Saver; effectiveType often falsely reports slow-2g/3g on cold starts
+  return Boolean(nav.connection?.saveData);
 }
 
 function subscribeDesktopFine(cb: () => void) {

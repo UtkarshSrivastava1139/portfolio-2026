@@ -18,6 +18,7 @@ type Mode =
   | "resting"
   | "walking"
   | "hovering"
+  | "center"
   | "curious"
   | "hopping"
   | "recalibrating"
@@ -109,7 +110,7 @@ export function NodMascot({
   const [sleeping, setSleeping] = useState(false);
   const [pulseHidden, setPulseHidden] = useState(false);
   const [webglFailed, setWebglFailed] = useState(false);
-  const [bubbleAlignLeft, setBubbleAlignLeft] = useState(false);
+  const [bubbleAlign, setBubbleAlign] = useState<"left" | "center" | "right">("right");
   const [bubbleBelow, setBubbleBelow] = useState(false);
 
   const podRef = useRef<HTMLDivElement | null>(null);
@@ -124,9 +125,11 @@ export function NodMascot({
   const musicBpmRef = useRef(100);
   const dancePhaseRef = useRef(0);
   const danceBlendRef = useRef(0);
+  const danceStopIdxRef = useRef(0);
   const nextDanceSpinRef = useRef(0);
   const prevReactNonceRef = useRef(0);
   const modeRef = useRef<Mode>("resting");
+  const returnModeRef = useRef<Mode>("walking");
 
   const posRef = useRef({ x: 64, y: 760 });
   const velRef = useRef({ x: 0, y: 0 });
@@ -151,7 +154,7 @@ export function NodMascot({
     nextAt: 0,
   });
 
-  // Jump / spin impulse state
+  // Jump / spin impulse state (keeps steering smoothly during dance spins)
   const hopRef = useRef<{
     active: boolean;
     t: number;
@@ -162,6 +165,7 @@ export function NodMascot({
     fromY: number;
     toY: number;
     spinStart: number;
+    preserveState?: boolean;
   }>({
     active: false,
     t: 0,
@@ -172,12 +176,16 @@ export function NodMascot({
     fromY: 760,
     toY: 760,
     spinStart: 0,
+    preserveState: false,
   });
 
   const recalUntilRef = useRef(0);
   const clickTimesRef = useRef<number[]>([]);
   const nextDecisionRef = useRef(0);
   const scrollPausedUntilRef = useRef(0);
+  const lastScrollYRef = useRef(0);
+  const scrollVelRef = useRef(0);
+  const lastTouchRef = useRef({ x: 0, y: 0, at: 0 });
   const pointerRef = useRef({
     x: 420,
     y: 420,
@@ -212,9 +220,12 @@ export function NodMascot({
     musicPlayingRef.current = musicPlaying;
     musicBpmRef.current = musicBpm;
     if (musicPlaying) {
-      nextDanceSpinRef.current = performance.now() + 5500;
+      const now = performance.now();
+      nextDanceSpinRef.current = now + (mobileMode ? 3200 : 5200);
+      // Kick straight into an energetic roam/dance move instead of waiting in a corner
+      nextDecisionRef.current = Math.min(nextDecisionRef.current, now + 220);
     }
-  }, [musicPlaying, musicBpm]);
+  }, [musicPlaying, musicBpm, mobileMode]);
 
   // Joyful little blink + hop when Nod replies inside the open guide panel
   useEffect(() => {
@@ -302,8 +313,8 @@ export function NodMascot({
       renderer = new THREE.WebGLRenderer({
         canvas,
         alpha: true,
-        antialias: true,
-        powerPreference: "high-performance",
+        antialias: !mobileMode,
+        powerPreference: mobileMode ? "default" : "high-performance",
       });
     } catch {
       queueMicrotask(() => {
@@ -313,9 +324,9 @@ export function NodMascot({
       return;
     }
 
-    const podPx = mobileMode ? 112 : POD_SIZE;
+    const podPx = mobileMode ? 108 : POD_SIZE;
     const halfPodPx = podPx / 2;
-    const dpr = Math.min(mobileMode ? 1.5 : 2, window.devicePixelRatio || 1);
+    const dpr = Math.min(mobileMode ? 1.25 : 2, window.devicePixelRatio || 1);
     renderer.setPixelRatio(dpr);
     renderer.setSize(podPx, podPx, false);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -349,42 +360,60 @@ export function NodMascot({
     const rig = buildNodRig();
     scene.add(rig.root);
 
-    // Initial resting coordinate: corner-parked on mobile, far-left margin on desktop
-    const floorY = () => window.innerHeight - (mobileMode ? 44 : FLOOR_OFFSET);
-    const initX = mobileMode ? window.innerWidth - 52 : 56;
+    const getVw = () => window.visualViewport?.width ?? window.innerWidth;
+    const getVh = () => window.visualViewport?.height ?? window.innerHeight;
+    // On mobile, lift the bottom lane slightly whenever the Now Playing pill is showing
+    const floorY = () =>
+      getVh() - (mobileMode ? (musicPlayingRef.current ? 88 : 54) : FLOOR_OFFSET);
+    const initX = mobileMode ? getVw() - 56 : 56;
     const initY = floorY();
     posRef.current = { x: initX, y: initY };
-    targetRef.current = { x: initX, y: initY };
-    nextDecisionRef.current = performance.now() + (mobileMode ? 2400 : 4200);
-    scanRef.current.nextAt = performance.now() + (mobileMode ? 4000 : 2800);
+    targetRef.current = { x: mobileMode ? Math.max(52, getVw() * 0.56) : initX, y: initY };
+    lastScrollYRef.current = window.scrollY || 0;
+    nextDecisionRef.current = performance.now() + (mobileMode ? 850 : 4200);
+    scanRef.current.nextAt = performance.now() + (mobileMode ? 3200 : 2800);
 
     const onPointerMove = (e: PointerEvent) => {
+      if (e.pointerType === "touch") return;
       pointerRef.current.x = e.clientX;
       pointerRef.current.y = e.clientY;
       pointerRef.current.active = true;
       pointerRef.current.lastMove = performance.now();
     };
+    const onPointerDown = (e: PointerEvent) => {
+      if (!mobileMode) return;
+      lastTouchRef.current = { x: e.clientX, y: e.clientY, at: performance.now() };
+    };
     const onPointerLeave = () => {
       pointerRef.current.active = false;
     };
     const onScroll = () => {
-      scrollPausedUntilRef.current = performance.now() + 750;
+      const y = window.scrollY || 0;
+      const delta = y - lastScrollYRef.current;
+      lastScrollYRef.current = y;
+      scrollVelRef.current = THREE.MathUtils.clamp(
+        scrollVelRef.current * 0.4 + delta * 18,
+        -1200,
+        1200,
+      );
+      scrollPausedUntilRef.current = performance.now() + (mobileMode ? 320 : 750);
     };
     const onResize = () => {
       const fy = floorY();
+      const m = mobileMode ? 46 : MARGIN_X;
       if (posRef.current.y > fy) posRef.current.y = fy;
-      posRef.current.x = Math.min(
-        window.innerWidth - MARGIN_X,
-        Math.max(MARGIN_X, posRef.current.x),
-      );
+      posRef.current.x = Math.min(getVw() - m, Math.max(m, posRef.current.x));
       if (targetRef.current.y > fy) targetRef.current.y = fy;
+      targetRef.current.x = Math.min(getVw() - m, Math.max(m, targetRef.current.x));
     };
 
     window.addEventListener("pointermove", onPointerMove, { passive: true });
+    window.addEventListener("pointerdown", onPointerDown, { passive: true });
     document.addEventListener("pointerleave", onPointerLeave);
     window.addEventListener("blur", onPointerLeave);
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onResize, { passive: true });
+    window.visualViewport?.addEventListener("resize", onResize);
 
     let lastTs = performance.now();
     let rafId = 0;
@@ -395,8 +424,8 @@ export function NodMascot({
       const t = now * 0.001;
 
       const fy = floorY();
-      const vw = window.innerWidth;
-      const vh = window.innerHeight;
+      const vw = getVw();
+      const vh = getVh();
       const pos = posRef.current;
       const vel = velRef.current;
       const prevVx = vel.x;
@@ -404,6 +433,10 @@ export function NodMascot({
       const prevYaw = yawRef.current;
       const pointer = pointerRef.current;
       const pointerFresh = pointer.active && now - pointer.lastMove < 2600;
+      const touchFresh =
+        mobileMode && lastTouchRef.current.at > 0 && now - lastTouchRef.current.at < 1500;
+      scrollVelRef.current *= Math.pow(0.08, dt);
+      const scrollFast = Math.abs(scrollVelRef.current) > 260;
       const scrolling = now < scrollPausedUntilRef.current;
       const hidden = document.hidden || pulseHiddenRef.current;
 
@@ -415,116 +448,190 @@ export function NodMascot({
       let hopArcY = 0;
 
       if (mobileMode) {
-        // Lively but polite mobile roam: walks along bottom edge & occasionally flies along side margins
-        const mMargin = 48;
+        // Lively, butter-smooth mobile choreography:
+        // full-width bottom walk, left/right margin flight, brief center peeks,
+        // dedicated Dance Routine (no corner locking!), tap-glance & scroll reaction.
+        const mMargin = 46;
+        const danceActive = musicPlayingRef.current;
         if (!reducedMotion && !sleepingRef.current && !hidden) {
-          if (hopRef.current.active) {
-            const hop = hopRef.current;
-            hop.t += dt;
-            const p = Math.min(1, hop.t / hop.dur);
-            const ease = 1 - Math.pow(1 - p, 2);
-            pos.x = hop.fromX + (hop.toX - hop.fromX) * ease;
-            pos.y = hop.fromY + (hop.toY - hop.fromY) * ease;
-            hopArcY = -Math.sin(p * Math.PI) * hop.height;
-            desiredHover = 0.85 * Math.sin(p * Math.PI);
-            desiredYaw = hop.spinStart + p * Math.PI * 2;
-            desiredPitch = -0.16 * Math.sin(p * Math.PI);
-            if (p >= 1) {
-              hop.active = false;
-              modeRef.current = "resting";
-              nextDecisionRef.current = now + 3800 + Math.random() * 3200;
-            }
-          } else {
-            if (now >= nextDecisionRef.current && !scrolling) {
-              const wasResting = modeRef.current === "resting";
+          if (now >= nextDecisionRef.current) {
+            if (danceActive) {
+              // Dedicated dance patrol: left -> center stage -> right -> lower dance-walk
+              const stops: readonly { mode: Mode; x: number; y: number; wait: number }[] = [
+                { mode: "center", x: vw * 0.5, y: Math.max(170, Math.min(fy - 78, vh * 0.58)), wait: 2900 },
+                { mode: "hovering", x: mMargin + 4, y: Math.max(160, vh * 0.44), wait: 2800 },
+                { mode: "walking", x: vw - mMargin - 4, y: fy, wait: 3400 },
+                { mode: "hovering", x: vw - mMargin - 4, y: Math.max(160, vh * 0.42), wait: 2800 },
+                { mode: "walking", x: mMargin + 10, y: fy, wait: 3400 },
+              ];
+              const stop = stops[danceStopIdxRef.current % stops.length];
+              danceStopIdxRef.current = (danceStopIdxRef.current + 1) % stops.length;
+              modeRef.current = stop.mode;
+              targetRef.current = { x: stop.x, y: stop.y };
+              nextDecisionRef.current = now + stop.wait;
+            } else if (!scrollFast) {
+              const prevMode = modeRef.current;
               const roll = Math.random();
-              if (!wasResting && roll < 0.25) {
-                // Rest calmly along the bottom edge (never twice in a row)
+              if (prevMode === "center") {
+                // Always drift politely back toward an open edge after a brief center peek
+                const toRight = Math.random() > 0.5;
+                modeRef.current = "hovering";
+                targetRef.current = {
+                  x: toRight ? vw - mMargin : mMargin,
+                  y: Math.max(150, vh * (0.34 + Math.random() * 0.34)),
+                };
+                nextDecisionRef.current = now + 3800 + Math.random() * 2000;
+              } else if (prevMode !== "resting" && roll < 0.14) {
+                // Brief calm pause on bottom edge (never twice in a row)
                 modeRef.current = "resting";
                 targetRef.current = { x: pos.x, y: fy };
-                nextDecisionRef.current = now + 3200 + Math.random() * 2400;
-              } else if (roll < 0.62) {
-                // Walk smoothly across the bottom edge with real 3D steps
-                const farSide = pos.x > vw * 0.5
-                  ? mMargin + Math.random() * (vw * 0.35)
-                  : vw - mMargin - Math.random() * (vw * 0.35);
+                nextDecisionRef.current = now + 2000 + Math.random() * 1400;
+              } else if (roll < 0.34) {
+                // Brief visible center-stage peek (~2.5s), then glides back to an edge
+                modeRef.current = "center";
+                targetRef.current = {
+                  x: vw * (0.36 + Math.random() * 0.28),
+                  y: Math.max(180, Math.min(fy - 70, vh * (0.4 + Math.random() * 0.24))),
+                };
+                nextDecisionRef.current = now + 2500 + Math.random() * 600;
+              } else if (roll < 0.68) {
+                // Walk smoothly across bottom edge toward the opposite side
+                const farSide =
+                  pos.x > vw * 0.5
+                    ? mMargin + Math.random() * (vw * 0.28)
+                    : vw - mMargin - Math.random() * (vw * 0.28);
                 modeRef.current = "walking";
                 targetRef.current = { x: farSide, y: fy };
-                nextDecisionRef.current = now + 4600 + Math.random() * 2600;
-              } else if (roll < 0.88) {
-                // Gentle thruster flight into the open left or right margin
-                const useRight = Math.random() > 0.5;
-                const laneX = useRight ? vw - mMargin : mMargin;
-                const laneY = Math.max(130, vh * (0.28 + Math.random() * 0.42));
+                nextDecisionRef.current = now + 3800 + Math.random() * 1800;
+              } else if (roll < 0.9) {
+                // Gentle thruster flight into the left or right vertical margin
+                const useRight = pos.x < vw * 0.5 ? true : Math.random() > 0.45;
                 modeRef.current = "hovering";
-                targetRef.current = { x: laneX, y: laneY };
-                nextDecisionRef.current = now + 4800 + Math.random() * 2400;
+                targetRef.current = {
+                  x: useRight ? vw - mMargin : mMargin,
+                  y: Math.max(145, vh * (0.28 + Math.random() * 0.42)),
+                };
+                nextDecisionRef.current = now + 4000 + Math.random() * 1800;
               } else {
-                // Occasional playful spin-hop to the opposite side along bottom
-                const hopToX = pos.x > vw * 0.5 ? mMargin + 16 : vw - mMargin - 16;
+                // Occasional playful spin-hop across the bottom edge
+                const hopToX = pos.x > vw * 0.5 ? mMargin + 12 : vw - mMargin - 12;
+                returnModeRef.current = "walking";
                 hopRef.current = {
                   active: true,
                   t: 0,
-                  dur: 0.72,
-                  height: 52,
+                  dur: 0.7,
+                  height: 48,
                   fromX: pos.x,
                   toX: hopToX,
                   fromY: pos.y,
                   toY: fy,
                   spinStart: yawRef.current,
+                  preserveState: false,
                 };
                 modeRef.current = "hopping";
+                nextDecisionRef.current = now + 2600;
+              }
+            } else {
+              // Fast scroll: check again promptly without getting stalled
+              nextDecisionRef.current = now + 650;
+            }
+          }
+
+          // Steering continues cleanly even during dance spin-hops!
+          let spinYawOverride: number | null = null;
+          let spinPitchOverride: number | null = null;
+          let spinHoverBoost = 0;
+
+          if (hopRef.current.active) {
+            const hop = hopRef.current;
+            hop.t += dt;
+            const p = Math.min(1, hop.t / hop.dur);
+            if (!hop.preserveState) {
+              const ease = 1 - Math.pow(1 - p, 2);
+              pos.x = hop.fromX + (hop.toX - hop.fromX) * ease;
+              pos.y = hop.fromY + (hop.toY - hop.fromY) * ease;
+            }
+            hopArcY = -Math.sin(p * Math.PI) * hop.height;
+            spinHoverBoost = 0.85 * Math.sin(p * Math.PI);
+            spinYawOverride = hop.spinStart + p * Math.PI * 2;
+            spinPitchOverride = -0.14 * Math.sin(p * Math.PI);
+            if (p >= 1) {
+              hop.active = false;
+              if (!hop.preserveState) {
+                modeRef.current = returnModeRef.current;
+                targetRef.current = { x: pos.x, y: fy };
               }
             }
+          }
 
-            const tx = targetRef.current.x;
-            const ty = targetRef.current.y;
-            const dxT = tx - pos.x;
-            const dyT = ty - pos.y;
-            const isAirborne = ty < fy - 18 || pos.y < fy - 18;
+          const tx = targetRef.current.x;
+          const ty = targetRef.current.y;
+          const dxT = tx - pos.x;
+          const dyT = ty - pos.y;
+          const activeMode = modeRef.current;
+          const isAirborne =
+            activeMode === "hovering" ||
+            activeMode === "center" ||
+            ty < fy - 16 ||
+            pos.y < fy - 16;
 
-            if (isAirborne && modeRef.current === "hovering") {
+          if (!hopRef.current.active || hopRef.current.preserveState) {
+            if (isAirborne && (activeMode === "hovering" || activeMode === "center")) {
               desiredHover = 1;
-              vel.x = THREE.MathUtils.lerp(vel.x, dxT * 1.15, dt * 3.0);
-              vel.y = THREE.MathUtils.lerp(vel.y, dyT * 1.15, dt * 3.0);
+              const speedRate = danceActive ? 1.55 : 1.28;
+              vel.x = THREE.MathUtils.lerp(vel.x, dxT * speedRate, dt * 3.4);
+              vel.y = THREE.MathUtils.lerp(vel.y, dyT * speedRate, dt * 3.4);
               pos.x += vel.x * dt;
               pos.y += vel.y * dt;
             } else {
               if (pos.y < fy - 2) {
-                desiredHover = 0.7;
-                vel.y = THREE.MathUtils.lerp(vel.y, (fy - pos.y) * 2.2, dt * 3.6);
+                desiredHover = 0.72;
+                vel.y = THREE.MathUtils.lerp(vel.y, (fy - pos.y) * 2.5, dt * 4.0);
                 pos.y += vel.y * dt;
               } else {
                 pos.y = fy;
                 vel.y = 0;
               }
 
-              if (Math.abs(dxT) > 8 && modeRef.current === "walking" && !scrolling) {
-                const walkSpeed = THREE.MathUtils.clamp(dxT * 1.35, -96, 96);
-                vel.x = THREE.MathUtils.lerp(vel.x, walkSpeed, dt * 4.0);
+              if (Math.abs(dxT) > 6 && activeMode === "walking") {
+                const maxSpeed = danceActive ? 124 : scrollFast ? 68 : 104;
+                const walkSpeed = THREE.MathUtils.clamp(dxT * 1.65, -maxSpeed, maxSpeed);
+                vel.x = THREE.MathUtils.lerp(vel.x, walkSpeed, dt * 4.4);
                 pos.x += vel.x * dt;
-                walkEffort = Math.min(1, Math.abs(vel.x) / 62);
+                walkEffort = Math.min(1, Math.abs(vel.x) / 58);
               } else {
                 vel.x = THREE.MathUtils.lerp(vel.x, 0, dt * 6);
                 pos.x += vel.x * dt;
-                if (modeRef.current === "walking" && Math.abs(dxT) <= 10) {
-                  modeRef.current = "resting";
-                }
               }
             }
+          }
 
-            pos.x = THREE.MathUtils.clamp(pos.x, mMargin, vw - mMargin);
-            pos.y = THREE.MathUtils.clamp(pos.y, 120, fy);
+          desiredHover = Math.max(desiredHover, spinHoverBoost);
+          pos.x = THREE.MathUtils.clamp(pos.x, mMargin, vw - mMargin);
+          pos.y = THREE.MathUtils.clamp(pos.y, 128, fy);
 
-            if (Math.abs(vel.x) > 14 && modeRef.current === "walking") {
-              desiredYaw = Math.sign(vel.x) * 0.85;
-              desiredPitch = 0.05;
-            } else {
-              // Face subtly toward center of viewport while resting or hovering on a side margin
-              const inward = pos.x > vw * 0.5 ? -0.46 : 0.46;
-              desiredYaw = inward + Math.sin(t * 0.55) * 0.2;
-              desiredPitch = Math.sin(t * 0.4) * 0.06 - 0.04;
-            }
+          if (spinYawOverride !== null) {
+            desiredYaw = spinYawOverride;
+            desiredPitch = spinPitchOverride ?? 0;
+          } else if (touchFresh) {
+            // Friendly glance straight toward where the visitor tapped!
+            const tdx = lastTouchRef.current.x - pos.x;
+            const tdy = lastTouchRef.current.y - pos.y;
+            desiredYaw = THREE.MathUtils.clamp(Math.atan2(tdx, 220) * 1.2, -1.1, 1.1);
+            desiredPitch = THREE.MathUtils.clamp(tdy / 340, -0.38, 0.3);
+          } else if (Math.abs(vel.x) > 16 && activeMode === "walking") {
+            desiredYaw = Math.sign(vel.x) * 0.78;
+            desiredPitch = 0.04;
+          } else if (activeMode === "center") {
+            // Face the reader confidently during brief center-stage peeks
+            desiredYaw = Math.sin(t * 0.9) * 0.24;
+            desiredPitch = -0.05 + Math.sin(t * 0.7) * 0.05;
+          } else {
+            // Face inward & subtly tilt along scroll velocity
+            const inward = pos.x > vw * 0.5 ? -0.44 : 0.44;
+            const scrollTilt = THREE.MathUtils.clamp(scrollVelRef.current * 0.00035, -0.26, 0.26);
+            desiredYaw = inward + Math.sin(t * 0.65) * 0.24;
+            desiredPitch = scrollTilt + Math.sin(t * 0.45) * 0.05 - 0.03;
           }
         } else {
           pos.x = THREE.MathUtils.clamp(pos.x, mMargin, vw - mMargin);
@@ -565,8 +672,10 @@ export function NodMascot({
           desiredPitch = -0.18 * Math.sin(p * Math.PI);
           if (p >= 1) {
             hop.active = false;
-            modeRef.current = "resting";
-            nextDecisionRef.current = now + 2200;
+            if (!hop.preserveState) {
+              modeRef.current = "resting";
+              nextDecisionRef.current = now + 2200;
+            }
           }
         } else if (now < recalUntilRef.current) {
           modeRef.current = "recalibrating";
@@ -739,18 +848,20 @@ export function NodMascot({
       if (isDancing) {
         dancePhaseRef.current += dt * (musicBpmRef.current / 60) * Math.PI * 2;
         if (!hopRef.current.active && !assistantOpenRef.current && now >= nextDanceSpinRef.current) {
+          // Preserve current roam mode & steering so dance spins never trap Nod in a corner!
           hopRef.current = {
             active: true,
             t: 0,
-            dur: 0.72,
-            height: mobileMode ? 36 : 56,
+            dur: 0.68,
+            height: mobileMode ? 32 : 52,
             fromX: pos.x,
             toX: pos.x,
             fromY: pos.y,
             toY: pos.y,
             spinStart: yawRef.current,
+            preserveState: true,
           };
-          nextDanceSpinRef.current = now + 8500 + Math.random() * 3500;
+          nextDanceSpinRef.current = now + (mobileMode ? 7500 : 9000) + Math.random() * 3000;
         }
       }
       const d = dancePhaseRef.current;
@@ -918,10 +1029,13 @@ export function NodMascot({
         ? 0.3
         : 1.4 + hoverB * 0.7 + scanStrength * 0.6 + dancePulse * 0.9;
 
-      // Subtle living iris look offset inside recessed bezel
-      if (pointerFresh && !sleepingRef.current) {
-        const irisAngle = THREE.MathUtils.clamp((pointer.x - pos.x) * 0.001, -0.45, 0.45);
-        rig.eyeIris.rotation.z = irisAngle * 0.5;
+      // Subtle living iris look offset inside recessed bezel (cursor on desktop, tap on mobile)
+      if (!sleepingRef.current) {
+        const lookX = pointerFresh ? pointer.x : touchFresh ? lastTouchRef.current.x : null;
+        if (lookX !== null) {
+          const irisAngle = THREE.MathUtils.clamp((lookX - pos.x) * 0.001, -0.45, 0.45);
+          rig.eyeIris.rotation.z = irisAngle * 0.5;
+        }
       }
 
       // 4. Real spring-damper physics on the antenna mast!
@@ -956,10 +1070,15 @@ export function NodMascot({
       const drawY = pos.y + hopArcY - halfPodPx;
       pod.style.transform = `translate3d(${drawX.toFixed(1)}px, ${drawY.toFixed(1)}px, 0)`;
 
-      const shouldAlignLeft = pos.x > vw * 0.5;
-      if (shouldAlignLeft !== (pod.dataset.alignLeft === "true")) {
-        pod.dataset.alignLeft = shouldAlignLeft ? "true" : "false";
-        setBubbleAlignLeft(shouldAlignLeft);
+      const nextBubbleAlign: "left" | "center" | "right" =
+        mobileMode && pos.x >= vw * 0.32 && pos.x <= vw * 0.68
+          ? "center"
+          : pos.x > vw * 0.5
+            ? "left"
+            : "right";
+      if (nextBubbleAlign !== pod.dataset.bubbleAlign) {
+        pod.dataset.bubbleAlign = nextBubbleAlign;
+        setBubbleAlign(nextBubbleAlign);
       }
       const shouldPlaceBelow = pos.y + hopArcY < (mobileMode ? 170 : 195);
       if (shouldPlaceBelow !== (pod.dataset.placeBelow === "true")) {
@@ -987,10 +1106,12 @@ export function NodMascot({
     return () => {
       window.cancelAnimationFrame(rafId);
       window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerdown", onPointerDown);
       document.removeEventListener("pointerleave", onPointerLeave);
       window.removeEventListener("blur", onPointerLeave);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResize);
+      window.visualViewport?.removeEventListener("resize", onResize);
       rig.dispose();
       envTex.dispose();
       renderer.dispose();
@@ -1039,15 +1160,15 @@ export function NodMascot({
         <NodSpeechBubble
           visible={!assistantOpen && !sleeping && !pulseHidden && Boolean(onOpenAssistant)}
           onOpen={() => onOpenAssistant?.()}
-          alignLeft={bubbleAlignLeft}
+          align={bubbleAlign}
           placeBelow={bubbleBelow}
           compact={mobileMode}
         />
 
         <canvas
           ref={canvasRef}
-          width={mobileMode ? 112 : POD_SIZE}
-          height={mobileMode ? 112 : POD_SIZE}
+          width={mobileMode ? 108 : POD_SIZE}
+          height={mobileMode ? 108 : POD_SIZE}
           aria-hidden="true"
           className="nod3d-canvas"
         />

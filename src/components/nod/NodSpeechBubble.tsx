@@ -4,7 +4,7 @@ import { NOD_BUBBLE_PROMPTS } from "../../data/nodPrompts";
 interface NodSpeechBubbleProps {
   visible: boolean;
   onOpen: () => void;
-  alignLeft?: boolean;
+  align?: "left" | "center" | "right";
   placeBelow?: boolean;
   compact?: boolean;
 }
@@ -17,7 +17,7 @@ interface NodSpeechBubbleProps {
 export function NodSpeechBubble({
   visible,
   onOpen,
-  alignLeft = false,
+  align = "right",
   placeBelow = false,
   compact = false,
 }: NodSpeechBubbleProps) {
@@ -60,11 +60,18 @@ export function NodSpeechBubble({
 
   if (!visible || dismissed || !shown) return null;
 
+  const alignClass =
+    align === "left"
+      ? "nod-bubble--left"
+      : align === "center"
+        ? "nod-bubble--center"
+        : "nod-bubble--right";
+
   return (
     <div
       role="status"
       aria-live="polite"
-      className={`nod-bubble ${alignLeft ? "nod-bubble--left" : "nod-bubble--right"} ${placeBelow ? "nod-bubble--below" : ""} ${compact ? "nod-bubble--compact" : ""}`}
+      className={`nod-bubble ${alignClass} ${placeBelow ? "nod-bubble--below" : ""} ${compact ? "nod-bubble--compact" : ""}`}
     >
       <button
         type="button"

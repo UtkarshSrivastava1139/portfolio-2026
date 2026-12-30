@@ -185,18 +185,23 @@
   }
 
   .nod3d-pod {
-    width: 112px;
-    height: 112px;
+    width: 108px;
+    height: 108px;
   }
 
   .nod3d-canvas {
-    width: 112px;
-    height: 112px;
+    width: 108px;
+    height: 108px;
   }
 
   .nod3d-hitbox {
     width: 62px;
     height: 70px;
+  }
+
+  .nod3d-notes span {
+    text-shadow: none;
+    will-change: transform, opacity;
   }
 
   .nod3d-pill {
@@ -225,7 +230,7 @@
 
 .nod-bubble--compact {
   bottom: 102px;
-  max-width: 218px;
+  max-width: min(218px, calc(100vw - 28px));
 }
 
 .nod-bubble--right {
@@ -236,12 +241,24 @@
   right: 52px;
 }
 
+.nod-bubble--center {
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+}
+
 .nod-bubble--compact.nod-bubble--left {
-  right: 22px;
+  right: 18px;
 }
 
 .nod-bubble--compact.nod-bubble--right {
-  left: 22px;
+  left: 18px;
+}
+
+.nod-bubble--compact.nod-bubble--center {
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
 }
 
 .nod-bubble--below {
@@ -320,6 +337,7 @@
     transition: none;
   }
   .nod3d-zzz,
+  .nod3d-notes span,
   .nod-bubble {
     animation: none !important;
   }
