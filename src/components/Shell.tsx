@@ -247,7 +247,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <footer className="border-t border-rule bg-obsidian">
           <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 text-xs text-muted sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-10">
             <span className="font-mono">
-              © 2026 {profile.name} · {profile.location.value}
+              © 2027 {profile.name} · {profile.location.value}
             </span>
             <div className="flex flex-wrap items-center gap-5 font-mono">
               <a href={profile.github.value} target="_blank" rel="noreferrer" className="transition-colors hover:text-ivory">

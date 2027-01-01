@@ -111,6 +111,76 @@
   animation: nod3d-zzz 2.8s ease-in-out infinite;
 }
 
+/* Brief celebratory golden-tungsten sparkle burst (GPU transform/opacity only) */
+.nod3d-sparkle {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.nod3d-sparkle span {
+  position: absolute;
+  left: -3px;
+  top: -3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #ffd996;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: nod3d-sparkle-pop 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.nod3d-sparkle span:nth-child(2n) {
+  background: #ff5a1f;
+  width: 5px;
+  height: 5px;
+}
+
+.nod3d-sparkle span:nth-child(3n) {
+  background: #f4f1ea;
+  width: 4px;
+  height: 4px;
+}
+
+.nod3d-sparkle span:nth-child(1) { --dx: -42px; --dy: -48px; animation-delay: 0.02s; }
+.nod3d-sparkle span:nth-child(2) { --dx: 44px; --dy: -44px; animation-delay: 0.05s; }
+.nod3d-sparkle span:nth-child(3) { --dx: 0px; --dy: -62px; animation-delay: 0s; }
+.nod3d-sparkle span:nth-child(4) { --dx: -54px; --dy: -8px; animation-delay: 0.08s; }
+.nod3d-sparkle span:nth-child(5) { --dx: 54px; --dy: -10px; animation-delay: 0.06s; }
+.nod3d-sparkle span:nth-child(6) { --dx: -28px; --dy: -58px; animation-delay: 0.12s; }
+.nod3d-sparkle span:nth-child(7) { --dx: 30px; --dy: -58px; animation-delay: 0.1s; }
+.nod3d-sparkle span:nth-child(8) { --dx: 0px; --dy: -40px; animation-delay: 0.16s; }
+
+@keyframes nod3d-sparkle-pop {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.35);
+  }
+  20% {
+    opacity: 1;
+    transform: translate3d(calc(var(--dx) * 0.45), calc(var(--dy) * 0.45), 0) scale(1.2);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--dx), calc(var(--dy) + 18px), 0) scale(0.3);
+  }
+}
+
+.nod-bubble--ny {
+  border-color: rgba(255, 217, 150, 0.55);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.58), 0 0 18px rgba(255, 90, 31, 0.22);
+}
+
+.nod-bubble--ny .nod-bubble__dot {
+  background: #ffd996;
+  box-shadow: 0 0 8px rgba(255, 217, 150, 0.9);
+}
+
 .nod3d-notes {
   position: absolute;
   left: 50%;
@@ -338,6 +408,7 @@
   }
   .nod3d-zzz,
   .nod3d-notes span,
+  .nod3d-sparkle span,
   .nod-bubble {
     animation: none !important;
   }

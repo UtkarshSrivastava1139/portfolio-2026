@@ -1,4 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { isNewYear2027Window } from "../lib/season";
 import "./NodLoader.css";
 
 const NodLoader3D = lazy(() =>
@@ -23,7 +24,14 @@ export function NodLoader({ enabled }: NodLoaderProps) {
   );
   const [nodReady, setNodReady] = useState(false);
   const [webglFailed, setWebglFailed] = useState(false);
+  const [showNewYear, setShowNewYear] = useState(false);
   const exitStartedRef = useRef(false);
+
+  useEffect(() => {
+    if (!enabled) return;
+    const id = window.setTimeout(() => setShowNewYear(isNewYear2027Window()), 0);
+    return () => window.clearTimeout(id);
+  }, [enabled]);
 
   const triggerExit = useCallback(() => {
     if (exitStartedRef.current) return;
@@ -103,9 +111,15 @@ export function NodLoader({ enabled }: NodLoaderProps) {
 
         {/* Subtitle & hairline track fade away right as Nod launches */}
         <div className="nod-loader__hud">
-          <div className="-mt-3 font-mono text-[11px] uppercase tracking-[0.18em] text-stone">
-            utkarsh srivastava <span className="text-signal">·</span> portfolio
-          </div>
+          {showNewYear ? (
+            <div className="-mt-3 font-mono text-[11px] uppercase tracking-[0.16em] text-[#ffd996]">
+              happy new year <span className="text-signal">2027</span> · welcome in
+            </div>
+          ) : (
+            <div className="-mt-3 font-mono text-[11px] uppercase tracking-[0.18em] text-stone">
+              utkarsh srivastava <span className="text-signal">·</span> portfolio
+            </div>
+          )}
 
           <div className="nod-loader__track mt-3.5">
             <div className={`nod-loader__beam ${nodReady || webglFailed ? "nod-loader__beam--run" : ""}`} />

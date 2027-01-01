@@ -768,7 +768,7 @@ export function HomeLowerSections() {
 
           <div className="mt-16 flex flex-col items-center justify-between gap-4 border-t border-rule pt-6 font-mono text-xs text-muted sm:flex-row">
             <span>
-              © 2026 {profile.name} · {profile.location.value}
+              © 2027 {profile.name} · {profile.location.value}
             </span>
             <div className="flex flex-wrap items-center justify-center gap-5">
               <a

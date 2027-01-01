@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { NOD_CATEGORIES } from "../../data/nodPrompts";
 import { askNod, INITIAL_NOD_CONTEXT } from "../../lib/nod/nodEngine";
+import { isNewYear2027Window } from "../../lib/season";
 import type {
   NodCategoryId,
   NodConversationContext,
@@ -46,7 +47,13 @@ export function NodAssistant({ open, onClose, onReply }: NodAssistantProps) {
   const [trimmedEarlier, setTrimmedEarlier] = useState(false);
   const [context, setContext] = useState<NodConversationContext>(INITIAL_NOD_CONTEXT);
   const [input, setInput] = useState("");
+  const [showNewYear, setShowNewYear] = useState(false);
   const inputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    const id = window.setTimeout(() => setShowNewYear(isNewYear2027Window()), 0);
+    return () => window.clearTimeout(id);
+  }, []);
   const scrollEndRef = useRef<HTMLDivElement | null>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
 
@@ -218,7 +225,13 @@ export function NodAssistant({ open, onClose, onReply }: NodAssistantProps) {
         >
           {messages.length === 0 ? (
             <div className="space-y-5">
-              <div>
+              <div className="space-y-2">
+                {showNewYear && (
+                  <p className="inline-flex items-center gap-1.5 rounded-full border border-[#ffd996]/35 bg-signal/10 px-3 py-1 font-mono text-[10px] tracking-[0.04em] text-[#ffd996]">
+                    <span aria-hidden="true">✨</span>
+                    <span>Happy New Year 2027 · glad you&apos;re here!</span>
+                  </p>
+                )}
                 <p className="text-sm leading-relaxed text-ivory">
                   Quick guide to Utkarsh&apos;s work. Pick a topic or ask.
                 </p>

@@ -112,6 +112,7 @@ export function NodMascot({
   const [webglFailed, setWebglFailed] = useState(false);
   const [bubbleAlign, setBubbleAlign] = useState<"left" | "center" | "right">("right");
   const [bubbleBelow, setBubbleBelow] = useState(false);
+  const [sparkleKey, setSparkleKey] = useState(0);
 
   const podRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -1118,6 +1119,27 @@ export function NodMascot({
     };
   }, [reducedMotion, mobileMode, onWebglError]);
 
+  // One-time celebratory spin-hop + golden-tungsten sparkle burst on New Year 2027 wish
+  const handleNewYearWish = useCallback(() => {
+    setSparkleKey((k) => k + 1);
+    blinkRef.current = { timer: 3, progress: 0, active: true };
+    if (reducedMotion || sleepingRef.current || assistantOpenRef.current) return;
+    if (!hopRef.current.active) {
+      hopRef.current = {
+        active: true,
+        t: 0,
+        dur: 0.72,
+        height: mobileMode ? 36 : 56,
+        fromX: posRef.current.x,
+        toX: posRef.current.x,
+        fromY: posRef.current.y,
+        toY: posRef.current.y,
+        spinStart: yawRef.current,
+        preserveState: true,
+      };
+    }
+  }, [mobileMode, reducedMotion]);
+
   const handleHitboxClick = () => {
     if (sleeping) {
       setSleeping(false);
@@ -1160,6 +1182,7 @@ export function NodMascot({
         <NodSpeechBubble
           visible={!assistantOpen && !sleeping && !pulseHidden && Boolean(onOpenAssistant)}
           onOpen={() => onOpenAssistant?.()}
+          onNewYearWish={handleNewYearWish}
           align={bubbleAlign}
           placeBelow={bubbleBelow}
           compact={mobileMode}
@@ -1193,6 +1216,19 @@ export function NodMascot({
           }
           className="nod3d-hitbox"
         />
+
+        {sparkleKey > 0 && !reducedMotion && (
+          <span key={sparkleKey} className="nod3d-sparkle" aria-hidden="true">
+            <span />
+            <span />
+            <span />
+            <span />
+            <span />
+            <span />
+            <span />
+            <span />
+          </span>
+        )}
 
         {sleeping && !assistantOpen && (
           <span className="nod3d-zzz" aria-hidden="true">
